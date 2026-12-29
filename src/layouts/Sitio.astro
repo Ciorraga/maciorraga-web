@@ -1,6 +1,6 @@
 ---
 // Lo que comparten todas las páginas: cabecera, contacto y estilos generales.
-import '@fontsource-variable/geologica/wght.css';
+import '@fontsource-variable/geologica/shrp.css';
 import Base from './Base.astro';
 import { contacto, correoOculto } from '../lib/contenido';
 import { sitio } from '../data/sitio';
@@ -47,18 +47,28 @@ const ICONOS = {
 
 <style is:global>
   .pagina { --sup: #121733; --linea: #303a73; --suave: #b8c0e6; --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, monospace;
-    font: 350 1.0625rem/1.6 'Geologica Variable', sans-serif; color: #eef0ff; padding: 0 clamp(1.25rem, 5vw, 5rem) 5rem; max-width: 1680px; margin: auto; }
-  .grande { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1.05; margin: 6rem 0 2rem; }
+    font: 350 1.0625rem/1.6 'Geologica Variable', sans-serif; color: #eef0ff; padding: 0 clamp(1.25rem, 5vw, 5rem) 9rem; max-width: 1680px; margin: auto; }
+  /* Los títulos usan el corte afilado de Geologica. */
+  .grande { font-size: clamp(2.4rem, 5.4vw, 5.25rem); font-weight: 650; font-variation-settings: 'SHRP' 100; letter-spacing: -0.055em; line-height: 0.98; margin: 9rem 0 2.25rem; text-wrap: balance; }
   h3 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; overflow-wrap: anywhere; }
   h1.grande { margin-top: clamp(3rem, 7vw, 6rem); }
   @media (max-width: 760px) {
-    .pagina { font-size: 1rem; padding: 0 1.25rem 3.5rem; }
-    .grande { margin: 4rem 0 1.25rem; } h3 { font-size: 1.375rem; }
+    .pagina { font-size: 1rem; padding: 0 1.25rem 8rem; }
+    .grande { margin: 5rem 0 1.25rem; } h3 { font-size: 1.375rem; }
   }
+  /* El contenido llega desde el fondo y se va hacia quien mira, al bajar y al subir. Sin soporte, está siempre a la vista. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Sin la forma abreviada `animation`: el minificador la rompería. */
+      .emerge { animation-name: llegar, irse; animation-timing-function: ease-out, ease-in; animation-fill-mode: backwards, forwards; animation-timeline: view(), view(); animation-range: cover 0px cover 24vh, cover calc(100% - 22vh) cover 100%; }
+    }
+  }
+  @keyframes llegar { from { opacity: 0; transform: perspective(1200px) translate3d(0, 60px, -320px); } }
+  @keyframes irse { to { opacity: 0; transform: perspective(1200px) translate3d(0, -20px, 140px); } }
 </style>
 <style>
   /* El fondo llega a los bordes de la ventana aunque el contenido tenga ancho máximo. */
-  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; background: #0a0d1f; box-shadow: 0 0 0 100vmax #0a0d1f; clip-path: inset(0 -100vmax); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; background: #0a0d1fe0; box-shadow: 0 0 0 100vmax #0a0d1fe0; clip-path: inset(0 -100vmax); }
   .quien { display: flex; align-items: center; gap: 0.9rem; } .quien ul { display: flex; }
   .quien li a, .quien button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 7px; color: var(--suave); transition: color 200ms, background 200ms; }
   .quien li a:hover, .quien button:hover { color: #fff; background: #1e2650; } .quien svg { width: 1.25rem; height: 1.25rem; } .quien .marca svg { width: 1.625rem; height: 1.625rem; }

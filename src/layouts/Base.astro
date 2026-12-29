@@ -1,4 +1,5 @@
 ---
+import Fondo from '../components/Fondo.astro';
 import { sitio } from '../data/sitio';
 interface Props { titulo?: string; descripcion?: string }
 const { titulo = sitio.titulo, descripcion = sitio.descripcion } = Astro.props;
@@ -58,7 +59,8 @@ const persona = {
       }
     </script>
   </head>
-  <body style={`background:${FONDO}`}>
+  <body>
+    <Fondo />
     <slot />
   </body>
 </html>
@@ -75,18 +77,30 @@ const persona = {
      El navegador que no lo admite cambia de página como siempre. */
   @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
+    /* Lo que se desliza es el contenido. La placa del fondo sigue en su sitio, detrás de todo. */
+    ::view-transition { background: #0a0d1f; }
+    ::view-transition-group(fondo) { z-index: -1; }
+    ::view-transition-group(contenido) { animation: none; }
+    /* La captura de la raíz es opaca y taparía la placa. */
+    :root { view-transition-name: none; }
+    main { view-transition-name: contenido; }
     ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
-    html:active-view-transition-type(adelante, atras)::view-transition-old(root), html:active-view-transition-type(adelante, atras)::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); mix-blend-mode: normal; }
-    html:active-view-transition-type(adelante)::view-transition-old(root) { animation-name: a-izquierda; }
-    html:active-view-transition-type(adelante)::view-transition-new(root) { animation-name: de-derecha; }
-    html:active-view-transition-type(atras)::view-transition-old(root) { animation-name: a-derecha; }
-    html:active-view-transition-type(atras)::view-transition-new(root) { animation-name: de-izquierda; }
+    /* Al abrir una ficha, el texto anterior se apaga antes de que entre el nuevo. */
+    ::view-transition-old(contenido) { animation-duration: 130ms; animation-fill-mode: both; }
+    ::view-transition-new(contenido) { animation-duration: 260ms; animation-delay: 130ms; animation-fill-mode: both; }
+    html:active-view-transition-type(adelante, atras)::view-transition-old(contenido), html:active-view-transition-type(adelante, atras)::view-transition-new(contenido) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); animation-delay: 0s; mix-blend-mode: normal; }
+    html:active-view-transition-type(adelante)::view-transition-old(contenido) { animation-name: a-izquierda; }
+    html:active-view-transition-type(adelante)::view-transition-new(contenido) { animation-name: de-derecha; }
+    html:active-view-transition-type(atras)::view-transition-old(contenido) { animation-name: a-derecha; }
+    html:active-view-transition-type(atras)::view-transition-new(contenido) { animation-name: de-izquierda; }
     html:active-view-transition-type(ficha) [data-visual] { view-transition-name: var(--visual); }
   }
   @keyframes a-izquierda { to { transform: translateX(-100%); } }
   @keyframes de-derecha { from { transform: translateX(100%); } }
   @keyframes a-derecha { to { transform: translateX(100%); } }
   @keyframes de-izquierda { from { transform: translateX(-100%); } }
+  /* Lo que se inclina o se acerca no debe ensanchar la página. */
+  html, body { overflow-x: clip; }
   body { margin: 0; }
   h1, h2, h3, p, ul, dl, dd { margin: 0; }
   ul { padding: 0; list-style: none; }

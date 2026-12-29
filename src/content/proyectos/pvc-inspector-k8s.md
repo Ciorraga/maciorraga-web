@@ -2,6 +2,7 @@
 titulo: "pvc-inspector-k8s"
 resumen: "Manifiesto de Kubernetes para mirar dentro de un volumen cuando la aplicación que lo usaba está rota o ya no existe."
 estado: "publicado"
+ambito: "integrar"
 areas: ["devops"]
 tecnologias: ["kubernetes"]
 repos: ["Ciorraga/pvc-inspector-k8s"]

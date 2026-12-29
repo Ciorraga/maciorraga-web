@@ -2,6 +2,7 @@
 titulo: "dev-scripts"
 resumen: "Scripts de Bash y Python para tareas repetidas: actualizar muchos repositorios a la vez, limpiar ramas o generar identificadores UUIDv7."
 estado: "publicado"
+ambito: "operar"
 areas: ["devops", "software-engineering"]
 tecnologias: ["bash", "python", "maven"]
 repos: ["Ciorraga/dev-scripts"]

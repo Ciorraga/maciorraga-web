@@ -1,29 +1,31 @@
 ---
-// Un proyecto de un vistazo: qué es a la izquierda, qué hace a la derecha.
+// Un proyecto de un vistazo: su nombre y qué es, sobre el fondo; lo que hace, montado en su placa.
 import Visual from './Visual.astro';
+import Tablero from './Tablero.astro';
 import type { Proyecto } from '../lib/contenido';
 import { sitio } from '../data/sitio';
 
-interface Props { proyecto: Proyecto; nivel?: 'h2' | 'h3' }
-const { proyecto: p, nivel: Titulo = 'h3' } = Astro.props;
+interface Props { proyecto: Proyecto; reves?: boolean }
+const { proyecto: p, reves } = Astro.props;
 ---
-<article class="destacado">
-  <div>
-    <Titulo class="nombre"><a href={p.ruta}>{p.nombre}</a></Titulo>
+<article class:list={['ficha', { reves }]} style={`--acento:${p.color}`}>
+  <div class="datos emerge">
+    <h2><a href={p.ruta}>{p.nombre}</a></h2>
     <p>{p.resumen}</p>
     {p.gancho && <p>{p.gancho}</p>}
     <div class="acciones"><a class="boton" href={p.ruta} aria-label={`Ver el proyecto ${p.nombre}`}>Ver el proyecto</a><a href={p.enlaces[0].url} aria-label={`${p.nombre} en GitHub`}>GitHub</a></div>
     {p.oathforge && <p class="nota">Publicado en <a href={sitio.oathforge.url}>OathForge</a>, un grupo de tres amigos que hacemos software libre.</p>}
   </div>
-  <div data-visual style={`--visual:visual-${p.id}`}><Visual id={p.id} /></div>
+  <Tablero color={p.color} inclinado={reves ? 'izquierda' : 'derecha'} visual={`visual-${p.id}`}><Visual id={p.id} /></Tablero>
 </article>
 
 <style>
-  .destacado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 3.5vw, 3.25rem); border-radius: 16px; background: #1a2150; }
-  .nombre { font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.05em; overflow-wrap: anywhere; } .nombre a { text-decoration: none; } .nombre a:hover { text-decoration: underline; } .destacado > div > p { margin-top: 0.9rem; color: #d5daf5; max-width: 34rem; }
-  .destacado > div > .nota { font-size: 0.875rem; color: var(--suave); }
-  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.5rem; }
-  .boton { display: inline-block; padding: 0.7rem 1.2rem; border-radius: 7px; font-weight: 550; text-decoration: none; background: #ff7aa8; color: #0a0d1f; transition: background 200ms; } .boton:hover { background: #fff; }
-  @media (max-width: 1100px) { .destacado { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 760px) { .destacado { padding: 1.5rem 1.25rem; } }
+  .ficha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(2rem, 5vw, 5.5rem); align-items: center; }
+  @media (min-width: 1101px) { .reves { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); } .reves .datos { order: 1; } }
+  h2 { font-size: clamp(2.3rem, 4.2vw, 4.25rem); font-weight: 650; line-height: 0.98; letter-spacing: -0.055em; font-variation-settings: 'SHRP' 100; overflow-wrap: anywhere; text-wrap: balance; }
+  h2 a { text-decoration: none; background: linear-gradient(var(--acento), var(--acento)) 0 100% / 0 3px no-repeat; transition: background-size 300ms; } h2 a:hover { background-size: 100% 3px; }
+  .datos > p { margin-top: 1.1rem; color: #d5daf5; max-width: 34rem; } .datos > .nota { font-size: 0.875rem; color: var(--suave); }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.75rem; }
+  .boton { padding: 0.75rem 1.4rem; font-weight: 550; text-decoration: none; background: var(--acento); color: #0a0d1f; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: background 200ms; } .boton:hover { background: #fff; } .boton:focus-visible { clip-path: none; }
+  @media (max-width: 1100px) { .ficha { grid-template-columns: minmax(0, 1fr); } }
 </style>

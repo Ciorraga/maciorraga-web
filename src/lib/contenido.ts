@@ -11,6 +11,8 @@ export const AMBITOS = [
   { id: 'operar', nombre: 'Operación', texto: 'Lo que lleva el software a un entorno y lo mantiene en marcha.' },
 ] as const;
 
+export const COLOR = { razonar: '#ff7aa8', construir: '#5cc0ff', integrar: '#ab98ff', operar: '#ffc566' } as const;
+
 export const contacto = [
   { icono: 'github', texto: 'GitHub', url: sitio.github },
   { icono: 'linkedin', texto: 'LinkedIn', url: sitio.linkedin },
@@ -43,7 +45,7 @@ export async function cargar() {
   }
 
   const proyectos = crudosP.map((p) => ({
-    id: p.id, ruta: `/proyectos/${p.id}/`, nombre: p.data.titulo, resumen: p.data.resumen, gancho: p.data.gancho, estado: p.data.estado,
+    id: p.id, ruta: `/proyectos/${p.id}/`, nombre: p.data.titulo, resumen: p.data.resumen, gancho: p.data.gancho, color: COLOR[p.data.ambito], estado: p.data.estado,
     destacado: p.data.destacado, oathforge: p.data.oathforge, ...comun(p.data),
   }));
   const laboratorio = crudosL.map((l) => ({

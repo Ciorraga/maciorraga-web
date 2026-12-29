@@ -3,6 +3,7 @@ titulo: "LevantIA"
 resumen: "Agente de IA que lee la documentación de un sistema existente y escribe su levantamiento funcional: qué hace, quién participa, qué reglas aplica y qué falta por saber."
 gancho: "Cada afirmación cita su origen. Lo que no está claro lo pregunta, y lo que no está en las fuentes no se lo inventa."
 estado: "publicado"
+ambito: "razonar"
 destacado: true
 oathforge: true
 areas: ["inteligencia-artificial", "sistemas-agenticos", "software-engineering"]

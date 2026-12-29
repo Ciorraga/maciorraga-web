@@ -1,40 +1,122 @@
 ---
-// Todas las pruebas, agrupadas por tema. Primero los temas con más.
+// El banco de pruebas: cada tema es una línea que se enciende al bajar, y sus pruebas cuelgan de ella.
+// Primero los temas con más pruebas.
 import Sitio from '../layouts/Sitio.astro';
-import { cargar } from '../lib/contenido';
+import Tablero from '../components/Tablero.astro';
+import { cargar, COLOR } from '../lib/contenido';
 import { sitio } from '../data/sitio';
 
-const { laboratorio } = await cargar();
+const { laboratorio, tecnologias } = await cargar();
+const COLORES = [COLOR.construir, COLOR.integrar, COLOR.razonar, COLOR.operar];
 const temas = [...new Set(laboratorio.map((l) => l.tema))]
   .map((tema) => ({ tema, pruebas: laboratorio.filter((l) => l.tema === tema) }))
   .sort((a, b) => b.pruebas.length - a.pruebas.length);
+const por = new Map(tecnologias.map((t) => [t.id as string, { id: t.id as string, nombre: t.nombre, color: COLOR[t.ambito] }]));
+const veces = (id: string) => laboratorio.filter((l) => l.tecnologias.some((t) => t === id)).length;
+const usadas = [...por.values()].filter((t) => veces(t.id)).sort((a, b) => veces(b.id) - veces(a.id));
 ---
 <Sitio titulo={`Laboratorio | ${sitio.nombre}`} descripcion="Pruebas pequeñas con Spring Boot, JPA, Keycloak, Liquibase y SonarQube: la pregunta, lo que saqué en claro y el código.">
   <h1 class="grande">Laboratorio</h1>
   <p class="intro">Pruebas pequeñas para responder a una pregunta concreta. Cada una tiene su código en GitHub.</p>
-  {temas.map(({ tema, pruebas }) => (
-    <section>
+
+  {/* Sin JS no hay filtro que valga: aparece cuando el script está listo. */}
+  <div class="filtro" hidden>
+    <div role="group" aria-label="Filtrar por tecnología">
+      {usadas.map((t) => <button type="button" data-filtro={t.id} aria-pressed="false" style={`--c:${t.color}`}>{t.nombre}</button>)}
+    </div>
+    <p aria-live="polite" data-total={laboratorio.length}>Pulsa una tecnología para ver solo sus pruebas.</p>
+  </div>
+
+  {temas.map(({ tema, pruebas }, i) => (
+    <section style={`--c:${COLORES[i % COLORES.length]}`}>
       <h2>{tema[0].toUpperCase() + tema.slice(1)}</h2>
-      <div class="pruebas">
+      <ul class="linea">
         {pruebas.map((l) => (
-          <article>
-            <h3>{l.pregunta}</h3>
-            <p>{l.resultado}</p>
-            <p class="enlaces">{l.enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}</p>
-          </article>
+          <li data-usa={l.tecnologias.join(' ')} style={`--nombre:prueba-${l.id}`}>
+            <span class="rama" aria-hidden="true"></span>
+            <Tablero color={COLORES[i % COLORES.length]} contactos={false}>
+              <article>
+                <h3>{l.pregunta}</h3>
+                <div>
+                  <p>{l.resultado}</p>
+                  <ul class="usa" aria-label="Tecnologías">{l.tecnologias.map((t) => <li style={`--c:${por.get(t)!.color}`}>{por.get(t)!.nombre}</li>)}</ul>
+                  <p class="enlaces">{l.enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}</p>
+                </div>
+              </article>
+            </Tablero>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   ))}
 </Sitio>
 
+<script>
+  const filtro = document.querySelector<HTMLElement>('.filtro')!;
+  const botones = [...filtro.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+  const pruebas = [...document.querySelectorAll<HTMLElement>('[data-usa]')];
+  const aviso = filtro.querySelector<HTMLElement>('p')!;
+  const alPrincipio = aviso.textContent!;
+  const aplicar = (elegido: HTMLButtonElement | null) => {
+    for (const b of botones) b.setAttribute('aria-pressed', String(b === elegido));
+    for (const p of pruebas) p.hidden = !!elegido && !p.dataset.usa!.split(' ').includes(elegido.dataset.filtro!);
+    for (const s of document.querySelectorAll<HTMLElement>('main section')) s.hidden = !s.querySelector('[data-usa]:not([hidden])');
+    const n = pruebas.filter((p) => !p.hidden).length;
+    aviso.textContent = elegido ? `${n} de ${aviso.dataset.total} pruebas usan ${elegido.textContent}. Púlsala otra vez para verlas todas.` : alPrincipio;
+  };
+  for (const b of botones) b.addEventListener('click', async () => {
+    const cambiar = () => aplicar(b.getAttribute('aria-pressed') === 'true' ? null : b);
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return cambiar();
+    // Las pruebas que se quedan se deslizan a su nuevo sitio.
+    document.documentElement.classList.add('filtrando');
+    const paso = document.startViewTransition(cambiar);
+    try { await paso.finished; } finally { document.documentElement.classList.remove('filtrando'); }
+  });
+  filtro.hidden = false;
+</script>
+
 <style>
+  [hidden] { display: none !important; }
   .intro { max-width: 42rem; font-size: 1.1875rem; color: var(--suave); }
-  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
-  h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.035em; color: #5cc0ff; }
-  .pruebas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 2.25rem clamp(2rem, 4vw, 4rem); }
-  h3 { font-size: 1.2rem; line-height: 1.3; } article p { margin-top: 0.6rem; color: var(--suave); }
-  .enlaces { display: flex; flex-wrap: wrap; gap: 0 1.25rem; } .enlaces a { padding-block: 0.3rem; overflow-wrap: anywhere; } .enlaces a:hover { color: #fff; }
-  @media (max-width: 900px) { section { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 760px) { .intro { font-size: 1.0625rem; } section { margin-top: 2.25rem; padding-top: 1.5rem; } }
+  .filtro { margin-top: 2.5rem; } .filtro div { display: flex; flex-wrap: wrap; gap: 0.6rem; } .filtro p { margin-top: 1rem; color: var(--suave); }
+  .filtro button { padding: 0.6rem 1rem; border-radius: 7px; font-weight: 500; line-height: 1.3; background: var(--sup); box-shadow: inset 0 0 0 1px var(--linea), inset 0 -3px var(--c); transition: background 200ms, color 200ms; }
+  .filtro button:hover { background: #1e2650; } .filtro button[aria-pressed='true'] { background: var(--c); color: #0a0d1f; }
+
+  section { --brazo: clamp(2.5rem, 5vw, 5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.4fr); gap: 2rem; margin-top: clamp(5rem, 9vw, 8rem); }
+  h2 { position: sticky; top: 7rem; align-self: start; font-size: clamp(1.9rem, 2.9vw, 3rem); font-weight: 650; font-variation-settings: 'SHRP' 100; line-height: 1; letter-spacing: -0.05em; color: var(--c); }
+  .linea { display: grid; gap: 1.75rem; padding-left: var(--brazo); }
+  .linea > li { position: relative; }
+  /* La línea del tema, a tramos: cada prueba enciende el suyo. La última la termina a su altura. */
+  .linea > li::before { content: ''; position: absolute; left: calc(var(--brazo) * -1); top: 0; bottom: -1.75rem; width: 3px; border-radius: 2px; background: linear-gradient(var(--c), var(--c)) 0 0 / 100% 100% no-repeat #303a73; }
+  .linea > li:not(:has(~ li:not([hidden])))::before { bottom: calc(50% - 1.5px); }
+  .rama { position: absolute; right: 100%; top: calc(50% - 1.5px); width: var(--brazo); height: 3px; background: linear-gradient(var(--c), var(--c)) 0 0 / 100% 100% no-repeat #303a73; }
+  .rama::after { content: ''; position: absolute; right: -6px; top: -5px; width: 13px; height: 13px; border-radius: 4px; background: var(--c); z-index: 1; }
+
+  article { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.25rem clamp(1.5rem, 3.5vw, 3.5rem); align-items: center; }
+  h3 { font-size: clamp(1.35rem, 1.9vw, 1.85rem); line-height: 1.15; letter-spacing: -0.04em; text-wrap: balance; }
+  article p { color: #d5daf5; }
+  .usa { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; } .usa li { padding: 0.25rem 0.6rem; border-radius: 5px; font-size: 0.8125rem; line-height: 1.4; background: #0a0d1f; box-shadow: inset 0 -2px var(--c); }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.7rem; } .enlaces a { padding-block: 0.3rem; overflow-wrap: anywhere; } .enlaces a:hover { color: #fff; }
+
+  :global(html.filtrando) .linea > li { view-transition-name: var(--nombre); }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Sin la forma abreviada `animation`: el minificador la rompería. */
+      .linea > li { view-timeline-name: --prueba; view-timeline-axis: block; }
+      .linea > li::before, .rama, .rama::after { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --prueba; }
+      .linea > li::before { animation-name: bajar; animation-range: cover 12vh cover 45vh; }
+      .rama { animation-name: salir; animation-range: cover 22vh cover 36vh; }
+      .rama::after { animation-name: prender; animation-range: cover 35vh cover 38vh; }
+    }
+  }
+  @keyframes bajar { from { background-size: 100% 0%; } }
+  @keyframes salir { from { background-size: 0% 100%; } }
+  @keyframes prender { from { background: #303a73; } to { background: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 22%, transparent); } }
+
+  @media (max-width: 1100px) { section { grid-template-columns: minmax(0, 1fr); } h2 { position: static; } }
+  @media (max-width: 760px) {
+    .intro { font-size: 1.0625rem; } .filtro button { min-height: 2.75rem; padding: 0.4rem 0.85rem; font-size: 0.9375rem; }
+    section { --brazo: 1.4rem; gap: 1.5rem; } article { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  }
 </style>
