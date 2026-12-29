@@ -1,0 +1,90 @@
+---
+// Un carrusel con las funciones del módulo base. Los nombres están siempre a la vista: nada depende de pasar tarjetas.
+// Sin JS se desliza igual, con el dedo o la rueda.
+import { funciones } from '../../data/toolkit';
+const trozos = (s: string) => s.split(/("[^"\n]*")/);
+---
+<div class="toolkit">
+  <section class="carrusel" aria-roledescription="carrusel" aria-label="Funciones del módulo base">
+    <div class="nombres">
+      {funciones.map((f, i) => <button type="button" aria-current={i === 0 ? 'true' : 'false'}>{f.nombre}</button>)}
+    </div>
+    <ul class="pista">
+      {funciones.map((f, i) => (
+        <li aria-label={`${f.nombre}, ${i + 1} de ${funciones.length}`}>
+          <p class="texto">{f.texto}</p>
+          <div class="paso">
+            <p>En tu servicio</p>
+            <pre><code>{trozos(f.entrada).map((t, k) => (k % 2 ? <i>{t}</i> : t))}</code></pre>
+          </div>
+          <div class="paso sale">
+            <p>Resultado</p>
+            {f.prosa ? <p class="prosa">{f.salida}</p> : <pre><code>{f.salida}</code></pre>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="mandos">
+      <button type="button" data-paso="-1" aria-label="Función anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <span><b>1</b> de {funciones.length}</span>
+      <button type="button" data-paso="1" aria-label="Función siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+    </div>
+  </section>
+  <ul class="modulos" aria-label="Módulos"><li>Módulo JPA</li><li>Módulo MongoDB</li><li class="base">Módulo base: todo lo de arriba</li></ul>
+  <p class="nota">Ejemplos simplificados. Los módulos de persistencia son opcionales y ya incluyen la base.</p>
+</div>
+
+<script>
+  for (const c of document.querySelectorAll<HTMLElement>('.carrusel')) {
+    const pista = c.querySelector<HTMLElement>('.pista')!;
+    const nombres = [...c.querySelectorAll<HTMLButtonElement>('.nombres button')];
+    const pasos = [...c.querySelectorAll<HTMLButtonElement>('[data-paso]')];
+    const numero = c.querySelector('.mandos b')!;
+    let actual = 0;
+    // Lo que hay de una tarjeta a la siguiente, separación incluida.
+    const [una, otra] = pista.children as unknown as HTMLElement[];
+    const salto = () => otra.offsetLeft - una.offsetLeft;
+    const ir = (i: number) => pista.scrollTo({ left: i * salto() });
+    pista.addEventListener('scroll', () => {
+      const i = Math.round(pista.scrollLeft / salto());
+      if (i === actual) return;
+      actual = i;
+      nombres.forEach((n, k) => n.setAttribute('aria-current', String(k === i)));
+      numero.textContent = String(i + 1);
+      pasos[0].disabled = i === 0;
+      pasos[1].disabled = i === nombres.length - 1;
+    }, { passive: true });
+    nombres.forEach((n, i) => n.addEventListener('click', () => ir(i)));
+    pasos.forEach((b) => b.addEventListener('click', () => ir(actual + Number(b.dataset.paso))));
+    // Al girar el móvil cambia el ancho: se queda en la misma función.
+    new ResizeObserver(() => pista.scrollTo({ left: actual * salto(), behavior: 'instant' })).observe(pista);
+  }
+</script>
+
+<style>
+  .toolkit, .carrusel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .nombres { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .nombres button { padding: 0.4rem 0.8rem; border-radius: 7px; font-size: 0.875rem; font-weight: 550; line-height: 1.4; color: #d5daf5; background: var(--sup); transition: background 200ms, color 200ms; }
+  .nombres button:hover { background: #303a73; } .nombres button[aria-current='true'] { background: #5cc0ff; color: #0a0d1f; }
+  .pista { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; column-gap: 1rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 7px; }
+  .pista::-webkit-scrollbar { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .pista { scroll-behavior: smooth; } }
+  .pista li { display: grid; grid-template-rows: auto auto 1fr; gap: 1rem; scroll-snap-align: start; scroll-snap-stop: always; }
+  .texto { color: #eef0ff; }
+  .paso { position: relative; border-radius: 7px; background: var(--sup); }
+  .paso > p:first-child { padding: 0.7rem 1.1rem 0; font-size: 0.875rem; font-weight: 550; color: #5cc0ff; }
+  .sale { background: #0a0d1f; box-shadow: inset 0 0 0 1px #8be3b4; } .sale > p:first-child { color: #8be3b4; }
+  .sale::before { content: ''; position: absolute; left: 1.6rem; bottom: 100%; width: 2px; height: 1rem; background: #8be3b4; }
+  pre { margin: 0; padding: 0.4rem 1.1rem 0.9rem; font: 0.8125rem/1.6 var(--mono); color: #d5daf5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  code { font: inherit; } i { font-style: normal; color: #ffc566; }
+  .prosa { padding: 0.4rem 1.1rem 0.9rem; font-size: 0.9375rem; line-height: 1.5; color: #eef0ff; }
+  .mandos { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; font-size: 0.875rem; color: var(--suave); } .mandos b { font-weight: inherit; }
+  .mandos button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 7px; color: #eef0ff; background: var(--sup); transition: background 200ms, opacity 200ms; }
+  .mandos button:hover:not(:disabled) { background: #303a73; } .mandos button:disabled { opacity: 0.4; cursor: default; }
+  .mandos svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .modulos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modulos li { display: grid; place-items: center; min-height: 2.5rem; padding: 0.4rem 1rem; border-radius: 7px; font-size: 0.9375rem; font-weight: 550; line-height: 1.35; text-align: center; background: #ab98ff; color: #0a0d1f; }
+  .modulos .base { grid-column: 1 / -1; background: #5cc0ff; }
+  .nota { font-size: 0.875rem; color: var(--suave); }
+  @media (max-width: 760px) { .nombres button { min-height: 2.75rem; } }
+</style>

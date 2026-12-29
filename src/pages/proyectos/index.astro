@@ -1,0 +1,17 @@
+---
+// Todos los proyectos, cada uno con su visual. El destacado va primero.
+import Sitio from '../../layouts/Sitio.astro';
+import Ficha from '../../components/Ficha.astro';
+import { cargar } from '../../lib/contenido';
+import { sitio } from '../../data/sitio';
+
+const { destacado, otros } = await cargar();
+---
+<Sitio titulo={`Proyectos | ${sitio.nombre}`} descripcion="Proyectos de software libre de Miguel Á. Ciorraga: agentes de IA, librerías para Spring Boot, scripts y utilidades para Kubernetes.">
+  <h1 class="grande">Proyectos</h1>
+  <div class="lista">{[destacado, ...otros].map((p) => <Ficha proyecto={p} nivel="h2" />)}</div>
+</Sitio>
+
+<style>
+  .lista { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+</style>

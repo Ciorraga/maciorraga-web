@@ -1,0 +1,41 @@
+---
+import { traza } from '../../data/levantia';
+---
+<div class="traza">
+  <p class="cabeza" aria-hidden="true"><span>Tu documentación</span><span>Levantamiento funcional</span></p>
+  <ul>
+    {traza.map((t) => (
+      <li class:list={{ duda: t.tipo !== 'Regla' }}>
+        <div class="cita"><q>{t.cita}</q><small>{t.fuente}</small></div>
+        <div class="salida"><strong>{t.tipo}</strong><p>{t.salida}</p></div>
+      </li>
+    ))}
+  </ul>
+  <p class="nota">Ejemplo ilustrativo y simplificado, con la biblioteca ficticia que trae el repositorio.</p>
+</div>
+
+<style>
+  /* Cada fila une una frase de la documentación con lo que el agente saca de ella. */
+  .traza { --hueco: clamp(1.75rem, 3vw, 3rem); } .traza ul { display: grid; gap: 0.75rem; }
+  .traza li, .traza .cabeza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--hueco); }
+  .traza .cabeza { margin: 0 0 0.75rem; max-width: none; font-weight: 550; color: #eef0ff; }
+  .traza li { --c: #5cc0ff; } .traza .duda { --c: #ffc566; }
+  .cita, .salida { padding: 0.9rem 1.1rem; border-radius: 7px; font-size: 0.9375rem; line-height: 1.45; }
+  .cita { background: var(--sup); color: #d5daf5; } .cita small { display: block; margin-top: 0.4rem; font: 0.75rem/1.5 var(--mono); color: var(--suave); }
+  .salida { position: relative; background: #0a0d1f; box-shadow: inset 0 0 0 1px var(--c); } .salida strong { font-weight: 600; color: var(--c); }
+  .salida::before { content: ''; position: absolute; right: 100%; top: calc(50% - 1px); width: var(--hueco); height: 2px; background: var(--c); transform-origin: left; }
+  .salida::after { content: ''; position: absolute; left: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .nota { margin-top: 0.9rem; font-size: 0.875rem; color: var(--suave); }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+      /* Sin la forma abreviada `animation`: el minificador la rompería. */
+      .salida::before { animation-name: unir; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
+    }
+  }
+  @keyframes unir { from { transform: scaleX(0); } }
+  @media (max-width: 760px) {
+    /* En móvil bastan una regla y una duda. */
+    .traza .cabeza, .traza li:nth-child(2) { display: none; } .traza li { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .traza ul { gap: 1.5rem; }
+    .salida::before { right: auto; left: 1.5rem; top: -1rem; width: 2px; height: 1rem; } .salida::after { left: calc(1.5rem - 4px); top: -5px; }
+  }
+</style>

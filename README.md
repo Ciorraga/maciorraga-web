@@ -65,14 +65,15 @@ src/
 │   ├── tecnologias.json   Technology catalogue
 │   ├── placa.ts           Circuit positions and connections
 │   └── metodo.ts          "How I work with AI" steps
-├── layouts/         HTML shell and metadata
+├── components/      Project card and one visual per project
+├── layouts/         HTML shell, metadata and shared header
 ├── lib/             Content loading and validation
-└── pages/           Home page and sitemap
+└── pages/           Home, projects, lab and sitemap
 ```
 
 ## Editing content
 
-- **Add a project or lab entry:** create a Markdown file in `src/content/proyectos` or `src/content/laboratorio`, then run `npm run sync:github`.
+- **Add a project or lab entry:** create a Markdown file in `src/content/proyectos` or `src/content/laboratorio`, then run `npm run sync:github`. Each project gets its own page automatically. To give it a visual, create one in `src/components/visuales` and register it in `Visual.astro`.
 - **Show a technology on the circuit:** add it to `tecnologias.json`, then give it a desktop position, a mobile cell and a connection in `placa.ts`. Technologies without a position stay in the catalogue but are not drawn.
 - **Add a page:** include its path in `src/pages/sitemap.xml.ts`.
 

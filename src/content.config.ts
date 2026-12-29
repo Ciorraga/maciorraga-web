@@ -37,8 +37,10 @@ const proyectos = defineCollection({
   schema: z.object({
     ...comun,
     resumen: z.string(),
+    /** Segunda frase de la ficha: lo que lo hace distinto. */
+    gancho: z.string().optional(),
     estado: z.enum(['publicado', 'en desarrollo', 'experimental']),
-    /** El destacado es el que aparece elegido al abrir el mapa. Solo puede haber uno. */
+    /** El destacado es el que sale primero en /proyectos/. Solo puede haber uno. */
     destacado: z.boolean().default(false),
     /** Publicado dentro de la organización OathForge. */
     oathforge: z.boolean().default(false),

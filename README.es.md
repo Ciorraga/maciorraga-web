@@ -65,14 +65,15 @@ src/
 │   ├── tecnologias.json   Catálogo de tecnologías
 │   ├── placa.ts           Posiciones y conexiones del circuito
 │   └── metodo.ts          Pasos de «Cómo trabajo con IA»
-├── layouts/         Estructura HTML y metadatos
+├── components/      Ficha de proyecto y un visual por proyecto
+├── layouts/         Estructura HTML, metadatos y cabecera común
 ├── lib/             Carga y validación del contenido
-└── pages/           Portada y sitemap
+└── pages/           Portada, proyectos, laboratorio y sitemap
 ```
 
 ## Editar el contenido
 
-- **Añadir un proyecto o una prueba de laboratorio:** crea un fichero Markdown en `src/content/proyectos` o `src/content/laboratorio` y ejecuta `npm run sync:github`.
+- **Añadir un proyecto o una prueba de laboratorio:** crea un fichero Markdown en `src/content/proyectos` o `src/content/laboratorio` y ejecuta `npm run sync:github`. Cada proyecto tiene su página sin hacer nada más. Si quieres darle un visual, créalo en `src/components/visuales` y regístralo en `Visual.astro`.
 - **Mostrar una tecnología en el circuito:** añádela a `tecnologias.json` y dale posición de escritorio, casilla de móvil y conexión en `placa.ts`. Las que no tienen posición siguen en el catálogo, pero no se pintan.
 - **Añadir una página:** incluye su ruta en `src/pages/sitemap.xml.ts`.
 

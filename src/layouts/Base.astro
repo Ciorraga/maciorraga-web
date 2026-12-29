@@ -1,5 +1,7 @@
 ---
 import { sitio } from '../data/sitio';
+interface Props { titulo?: string; descripcion?: string }
+const { titulo = sitio.titulo, descripcion = sitio.descripcion } = Astro.props;
 const FONDO = '#0a0d1f';
 const url = new URL(Astro.url.pathname, Astro.site).href;
 const imagen = new URL('/og.png', Astro.site).href;
@@ -20,14 +22,14 @@ const persona = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{sitio.titulo}</title>
-    <meta name="description" content={sitio.descripcion} />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
     <link rel="canonical" href={url} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content={sitio.marca} />
-    <meta property="og:title" content={sitio.titulo} />
-    <meta property="og:description" content={sitio.descripcion} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={imagen} />
     <meta property="og:image:width" content="1200" />
@@ -38,6 +40,23 @@ const persona = {
     <meta name="theme-color" content={FONDO} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {/* Decide hacia dónde se desliza la página. Va en línea y en la cabecera: tiene que estar listo antes del primer pintado. */}
+    <script is:inline>
+      {
+        const puesto = (url) => {
+          const r = new URL(url).pathname;
+          return r.startsWith('/laboratorio') ? 3 : /^\/proyectos\/./.test(r) ? 2 : r.startsWith('/proyectos') ? 1 : 0;
+        };
+        const marcar = (vt, de, a) => {
+          if (!vt?.types || !de || !a) return;
+          const [x, y] = [puesto(de), puesto(a)];
+          if (x === y) return;
+          vt.types.add(x + y === 3 && x && y ? 'ficha' : y < x ? 'atras' : 'adelante');
+        };
+        addEventListener('pageswap', (e) => marcar(e.viewTransition, location.href, e.activation?.entry?.url));
+        addEventListener('pagereveal', (e) => marcar(e.viewTransition, window.navigation?.activation?.from?.url, location.href));
+      }
+    </script>
   </head>
   <body style={`background:${FONDO}`}>
     <slot />
@@ -50,6 +69,24 @@ const persona = {
   html { scroll-padding-top: 6.5rem; }
   @media (max-width: 760px) { html { scroll-padding-top: 4.75rem; } }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+  /* Paso entre páginas: las secciones se deslizan como un carrusel y la cabecera se queda quieta.
+     Entre la lista y una ficha no hay deslizamiento: el visual del proyecto viaja de una a otra.
+     El navegador que no lo admite cambia de página como siempre. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+    html:active-view-transition-type(adelante, atras)::view-transition-old(root), html:active-view-transition-type(adelante, atras)::view-transition-new(root) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); mix-blend-mode: normal; }
+    html:active-view-transition-type(adelante)::view-transition-old(root) { animation-name: a-izquierda; }
+    html:active-view-transition-type(adelante)::view-transition-new(root) { animation-name: de-derecha; }
+    html:active-view-transition-type(atras)::view-transition-old(root) { animation-name: a-derecha; }
+    html:active-view-transition-type(atras)::view-transition-new(root) { animation-name: de-izquierda; }
+    html:active-view-transition-type(ficha) [data-visual] { view-transition-name: var(--visual); }
+  }
+  @keyframes a-izquierda { to { transform: translateX(-100%); } }
+  @keyframes de-derecha { from { transform: translateX(100%); } }
+  @keyframes a-derecha { to { transform: translateX(100%); } }
+  @keyframes de-izquierda { from { transform: translateX(-100%); } }
   body { margin: 0; }
   h1, h2, h3, p, ul, dl, dd { margin: 0; }
   ul { padding: 0; list-style: none; }

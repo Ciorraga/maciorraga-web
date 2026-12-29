@@ -1,24 +1,17 @@
 ---
 // Portada: las tecnologías como un circuito y el trabajo con IA, paso a paso.
-import '@fontsource-variable/geologica/wght.css';
-import Base from '../layouts/Base.astro';
-import { AMBITOS, cargar, contacto, correoOculto } from '../lib/contenido';
+import Sitio from '../layouts/Sitio.astro';
+import { AMBITOS, cargar } from '../lib/contenido';
 import { ALTO, ALTO_MOVIL, ANCHO, ANCHO_MOVIL, CENTRO, PISTAS, POSICIONES, POSICIONES_MOVIL, trazar, trazarMovil } from '../data/placa';
 import { metodo } from '../data/metodo';
-import { traza } from '../data/levantia';
 import { sitio } from '../data/sitio';
 
-const { areas, tecnologias, laboratorio, destacado, otros } = await cargar();
+const { areas, tecnologias } = await cargar();
 const COLOR = { razonar: '#ff7aa8', construir: '#5cc0ff', integrar: '#ab98ff', operar: '#ffc566' };
 const por = new Map(tecnologias.map((t) => [t.id as string, t]));
 for (const id of [...Object.keys(POSICIONES), ...Object.keys(POSICIONES_MOVIL), ...PISTAS.flatMap(([a, b]) => [a, b])]) if (!por.has(id)) throw new Error(`placa.ts nombra "${id}", que no existe.`);
 for (const id of Object.keys(POSICIONES)) if (!POSICIONES_MOVIL[id]) throw new Error(`A "${id}" le falta sitio en la placa del móvil.`);
 
-const ICONOS = {
-  github: 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3',
-  linkedin: 'M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM4.4 9.3v10.2h3.3V9.3ZM6 4.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM9.8 9.3v10.2h3.3v-5.4c0-1.6.7-2.4 1.8-2.4 1.2 0 1.6.9 1.6 2.4v5.4h3.3v-6.1c0-2.9-1.5-4.3-3.6-4.3-1.6 0-2.5.8-3.1 1.7V9.3Z',
-  correo: 'M3 3.5h18a2 2 0 0 1 2 2v.7l-11 6.6L1 6.200v-.7a2 2 0 0 1 2-2ZM1 8.6l11 6.600 11-6.600v9.900a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z',
-};
 const pistas = PISTAS.map(([a, b]) => ({ a, b, d: trazar(a, b), dm: trazarMovil(a, b), c: COLOR[por.get(b)!.ambito], viva: a === CENTRO || b === CENTRO }));
 const placas = [
   { clase: 'ancha', caja: `0 0 ${ANCHO} ${ALTO}`, trazos: pistas },
@@ -32,22 +25,8 @@ const fichas = tecnologias.filter((t) => POSICIONES[t.id]).map((t) => ({ ...t, c
 const inicial = fichas.find((f) => f.id === CENTRO)!;
 // Las áreas de IA ya se cuentan en su propia sección.
 const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
-/** Nombre de un módulo sin el del proyecto al que pertenece. */
-const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').replace('jpa', 'JPA').replace('mongo', 'MongoDB');
 ---
-<Base>
-  <div class="pagina" id="inicio">
-    <header>
-      <div class="quien">
-        <a href="/#inicio" class="marca"><svg viewBox="16 16 88 88" aria-hidden="true"><path d="M16 16H36L60 44L84 16H104V52H84V36L60 64L36 36V104H16V16ZM46 66H104V82H64V88H104V104H46V66Z" /></svg>{sitio.marca}</a>
-        <ul aria-label="Contacto">
-          {contacto.map((c) => <li><a href={c.url} aria-label={c.texto} title={c.texto}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS[c.icono]} /></svg></a></li>)}
-          {correoOculto && <li><button type="button" data-correo={correoOculto} aria-label="Enviar un correo" title="Enviar un correo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS.correo} /></svg></button></li>}
-        </ul>
-      </div>
-      <nav aria-label="Secciones"><a href="#ia">IA</a><a href="#proyectos">Proyectos</a><a href="#laboratorio">Laboratorio</a></nav>
-    </header>
-    <main>
+<Sitio>
       <section class="hero">
         <div class="lema">
           <h1>Diseño y construyo software, con agentes y sin ellos.</h1>
@@ -112,67 +91,13 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
         </script>
       </section>
 
-      <section id="proyectos">
-        <h2 class="grande">Proyectos</h2>
-        <article class="destacado">
-          <div>
-            <h3>{destacado.nombre}</h3>
-            <p>{destacado.resumen}</p>
-            <p>Cada afirmación cita su origen. Lo que no está claro lo pregunta, y lo que no está en las fuentes no se lo inventa.</p>
-            <a class="boton" href={destacado.enlaces[0].url}>Ver LevantIA en GitHub</a>
-            <p class="nota">Publicado en <a href={sitio.oathforge.url}>OathForge</a>, un grupo de tres amigos que hacemos software libre.</p>
-          </div>
-          <div class="traza">
-            <p class="cabeza" aria-hidden="true"><span>Tu documentación</span><span>Levantamiento funcional</span></p>
-            <ul>
-              {traza.map((t) => (
-                <li class:list={{ duda: t.tipo !== 'Regla' }}>
-                  <div class="cita"><q>{t.cita}</q><small>{t.fuente}</small></div>
-                  <div class="salida"><strong>{t.tipo}</strong><p>{t.salida}</p></div>
-                </li>
-              ))}
-            </ul>
-            <p class="nota">Ejemplo ilustrativo y simplificado, con la biblioteca ficticia que trae el repositorio.</p>
-          </div>
-        </article>
-        <div class="otros">
-          {otros.map((p) => (
-            <article>
-              <h3><a href={p.enlaces[0]?.url}>{p.nombre}</a></h3>
-              <p>{p.resumen}</p>
-              {p.enlaces.length > 1 && <p class="modulos">{p.oathforge && 'De OathForge. '}Módulos: {p.enlaces.slice(1).map((m) => <a href={m.url}>{corto(m.texto, p.nombre)}</a>)}</p>}
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="laboratorio">
-        <h2 class="grande">Laboratorio</h2>
-        <div class="lab">
-          {laboratorio.map((l) => (
-            <details>
-              <summary>{l.pregunta}</summary>
-              <p>{l.resultado}</p>
-              <p>{l.enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
       <section>
         <h2 class="grande">Más allá de la IA</h2>
         <dl>{areas.filter((a) => !DE_IA.includes(a.id)).map((a) => <div><dt>{a.nombre}</dt><dd>{a.resumen}</dd></div>)}</dl>
       </section>
-    </main>
-  </div>
-</Base>
+</Sitio>
 
 <script>
-  const sobre = document.querySelector<HTMLButtonElement>('[data-correo]');
-  const correo = () => [...atob(sobre!.dataset.correo!)].reverse().join('');
-  for (const e of ['pointerenter', 'focus']) sobre?.addEventListener(e, () => (sobre.title = correo()));
-  sobre?.addEventListener('click', () => (location.href = `mailto:${correo()}`));
-
   const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-t]')];
   const pistas = [...document.querySelectorAll<SVGPathElement>('.placa path[data-a]')];
   const lectura = document.querySelector<HTMLElement>('.lectura')!;
@@ -187,15 +112,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
 </script>
 
 <style>
-  .pagina { --sup: #121733; --linea: #303a73; --suave: #b8c0e6; --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, monospace;
-    font: 350 1.0625rem/1.6 'Geologica Variable', sans-serif; color: #eef0ff; padding: 0 clamp(1.25rem, 5vw, 5rem) 5rem; max-width: 1680px; margin: auto; }
-  /* El fondo llega a los bordes de la ventana aunque el contenido tenga ancho máximo. */
-  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; background: #0a0d1f; box-shadow: 0 0 0 100vmax #0a0d1f; clip-path: inset(0 -100vmax); }
-  .quien { display: flex; align-items: center; gap: 0.9rem; } .quien ul { display: flex; }
-  .quien li a, .quien button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 7px; color: var(--suave); transition: color 200ms, background 200ms; }
-  .quien li a:hover, .quien button:hover { color: #fff; background: #1e2650; } .quien svg { width: 1.25rem; height: 1.25rem; } .quien .marca svg { width: 1.625rem; height: 1.625rem; }
-  header a { text-decoration: none; } header nav { display: flex; gap: 1.75rem; color: var(--suave); } header nav a:hover { color: #fff; }
-  .marca { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; font-size: 1.2rem; letter-spacing: -0.03em; }
   .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; align-content: center; min-height: calc(100svh - 6rem); padding-block: 1rem 3rem; }
   h1 { font-size: clamp(2.3rem, 3.7vw, 4rem); font-weight: 600; line-height: 1.04; letter-spacing: -0.05em; text-wrap: balance; }
   .lema > p { margin-top: 1.4rem; color: var(--suave); max-width: 30rem; }
@@ -205,7 +121,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
   .placa { position: relative; container-type: inline-size; aspect-ratio: 900 / 600; overflow: clip; }
   .placa::before { content: ''; position: absolute; inset: -130px 0 0; background: radial-gradient(circle, #2a3266 1px, transparent 1.4px) 0 0 / 2.778cqw 2.778cqw; }
   .placa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .quien path { fill: currentColor; }
   .placa path { fill: none; stroke: #3d4888; stroke-width: 2; stroke-linejoin: round; }
   .placa .alta { display: none; }
   .placa .luz { stroke: var(--c); opacity: 0; transition: opacity 250ms; } .placa .luz.viva { opacity: 1; }
@@ -221,7 +136,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
 
   .leyenda { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin-top: -1.5rem; padding-left: 4%; color: var(--suave); font-size: 0.9375rem; }
   .leyenda li::before { content: ''; display: inline-block; width: 1.1rem; height: 4px; margin-right: 0.6rem; vertical-align: middle; border-radius: 2px; background: var(--c); }
-  .grande { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1.05; margin: 6rem 0 2rem; }
   .intro p { max-width: 42rem; font-size: 1.1875rem; color: var(--suave); }
   ol { list-style: none; margin: 3.5rem 0 0; padding: 0; }
   .metodo > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(2rem, 5vw, 5rem); padding: 0 0 4rem 3rem; }
@@ -229,7 +143,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
   .metodo > li:last-child::before { display: none; }
   .metodo > li::after { content: ''; position: absolute; left: 0; top: 0.45rem; width: 18px; height: 18px; border-radius: 5px; background: #0a0d1f; border: 4px solid #ff7aa8; }
   .metodo > li:last-child { padding-bottom: 0; } .metodo > li:last-child::after { background: #ff7aa8; }
-  h3 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; overflow-wrap: anywhere; }
   .que > p { margin-top: 0.8rem; color: var(--suave); max-width: 34rem; }
   .que ul { margin-top: 1.25rem; display: grid; gap: 0.5rem; }
   .que li { padding-left: 1.4rem; position: relative; } .que li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.8rem; height: 2px; background: #ff7aa8; }
@@ -238,25 +151,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
   pre { margin: 0; padding: 1.25rem; overflow-x: auto; font: 0.875rem/1.7 var(--mono); color: #d5daf5; } pre:focus-visible { outline-offset: -3px; }
   code { font: inherit; } .t { color: #ff9dbf; } .k { color: #8fd3ff; } .h { color: #8be3b4; } .f { color: #ffc566; }
 
-  .destacado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 3.5vw, 3.25rem); border-radius: 16px; background: #1a2150; }
-  .destacado h3 { font-size: clamp(2rem, 3.2vw, 3rem); letter-spacing: -0.05em; } .destacado > div > p { margin-top: 0.9rem; color: #d5daf5; max-width: 34rem; }
-  .destacado .nota { font-size: 0.875rem; color: var(--suave); }
-  .boton { display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.2rem; border-radius: 7px; font-weight: 550; text-decoration: none; background: #ff7aa8; color: #0a0d1f; transition: background 200ms; } .boton:hover { background: #fff; }
-  /* Cada fila une una frase de la documentación con lo que el agente saca de ella. */
-  .traza { --hueco: clamp(1.75rem, 3vw, 3rem); } .traza ul { display: grid; gap: 0.75rem; }
-  .traza li, .traza .cabeza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--hueco); }
-  .destacado .traza > .cabeza { margin: 0 0 0.75rem; max-width: none; font-weight: 550; color: #eef0ff; }
-  .traza li { --c: #5cc0ff; } .traza .duda { --c: #ffc566; }
-  .cita, .salida { padding: 0.9rem 1.1rem; border-radius: 7px; font-size: 0.9375rem; line-height: 1.45; }
-  .cita { background: var(--sup); color: #d5daf5; } .cita small { display: block; margin-top: 0.4rem; font: 0.75rem/1.5 var(--mono); color: var(--suave); }
-  .salida { position: relative; background: #0a0d1f; box-shadow: inset 0 0 0 1px var(--c); } .salida strong { font-weight: 600; color: var(--c); }
-  .salida::before { content: ''; position: absolute; right: 100%; top: calc(50% - 1px); width: var(--hueco); height: 2px; background: var(--c); transform-origin: left; }
-  .salida::after { content: ''; position: absolute; left: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
-  .otros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(2rem, 4vw, 4rem); margin-top: 2.5rem; } .otros h3 { font-size: 1.3rem; } .otros p { margin-top: 0.4rem; color: var(--suave); }
-  .otros .modulos a { margin-right: 0.75rem; }
-  .lab { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); }
-  .lab details { break-inside: avoid; border-bottom: 1px solid var(--linea); padding: 1rem 0; } .lab summary { cursor: pointer; font-weight: 500; } .lab summary::marker { color: #5cc0ff; } .lab summary:hover { color: #9ad8ff; }
-  .lab p { margin-top: 0.6rem; color: var(--suave); display: flex; flex-wrap: wrap; gap: 0 1rem; }
   dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem 2.5rem; } dt { font-weight: 600; } dd { margin-top: 0.3rem; color: var(--suave); }
 
   /* Animaciones ligadas al desplazamiento. Sin soporte o con movimiento reducido, todo queda encendido y quieto. */
@@ -268,18 +162,15 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
       .metodo > li::before { opacity: 1; background: linear-gradient(#ff7aa8, #ff7aa8) 0 0 / 100% 100% no-repeat #333d78; animation-name: corriente; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --paso; animation-range: cover 0% cover 100%; }
       .metodo > li::after { animation-name: encender; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --paso; animation-range: cover 0% cover 8%; }
       .metodo > li:last-child::after { animation-name: encender, llenar; }
-      .salida::before { animation-name: unir; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
       .placa::before { animation-name: fondo; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
     }
   }
   @keyframes corriente { from { background-size: 100% 0%; } }
   @keyframes encender { from { border-color: #4a569c; box-shadow: 0 0 0 0 #ff7aa800; } to { border-color: #ff7aa8; box-shadow: 0 0 0 6px #ff7aa833; } }
   @keyframes llenar { from { background-color: #0a0d1f; } }
-  @keyframes unir { from { transform: scaleX(0); } }
   @keyframes fondo { to { transform: translateY(130px); } }
 
   @media (max-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; } .leyenda { grid-column: 1; } .lectura { min-height: 7.5rem; } }
-  @media (max-width: 1100px) { .destacado { grid-template-columns: minmax(0, 1fr); } }
   /* Móvil y móvil apaisado: la lectura es una ficha pegada al borde inferior mientras la placa está a la vista. */
   @media (max-width: 760px), (max-width: 1100px) and (max-height: 500px) {
     .hero { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 1.25rem 0; } .lema { display: contents; }
@@ -288,19 +179,13 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
     .lectura strong { font-size: 1.1875rem; }
   }
   @media (max-width: 760px) {
-    .pagina { font-size: 1rem; padding: 0 1.25rem 3.5rem; }
-    /* Dos filas: marca y contacto se van al bajar, y las secciones se quedan fijas. */
-    header { flex-direction: column; align-items: stretch; gap: 0; padding: 0; top: -3.5rem; }
-    .quien { justify-content: space-between; height: 3.5rem; } .quien ul { margin-right: -0.75rem; } .quien li a, .quien button { width: 2.75rem; height: 2.75rem; }
-    .marca { padding-block: 0.5rem; } header nav { gap: 0.5rem; margin-inline: -0.75rem; } header nav a { padding: 0 0.75rem; line-height: 2.75rem; font-size: 0.9375rem; }
-
     .placa { aspect-ratio: 360 / 504; width: 100%; max-width: 28rem; margin-inline: auto; } .placa::before { background-size: 5.556cqw 5.556cqw; }
     .placa .ancha { display: none; } .placa .alta { display: block; }
     .placa path { stroke-width: 1.5; } .placa .pulso.viva { stroke-width: 3; }
     .placa button { left: var(--mx); top: var(--my); display: grid; place-items: center; text-align: center; white-space: normal; text-wrap: balance; width: max-content; min-width: min-content; max-width: 31cqw; min-height: 44px; padding: 0.25rem 0.55rem; font-size: clamp(11.5px, 3.6cqw, 15px); line-height: 1.15; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .leyenda { justify-content: space-between; gap: 0.25rem 0.75rem; font-size: 0.8125rem; } .leyenda li::before { width: 0.8rem; margin-right: 0.4rem; }
 
-    .grande { margin: 4rem 0 1.25rem; } .intro p { font-size: 1.0625rem; } h3 { font-size: 1.375rem; }
+    .intro p { font-size: 1.0625rem; }
     .metodo { margin-top: 2.25rem; }
     .metodo > li { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 0 0 2.75rem 2rem; } .metodo > li::after { top: 0.3rem; }
     .fichero summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.75rem; padding: 0.6rem 1rem; pointer-events: auto; cursor: pointer; }
@@ -309,13 +194,6 @@ const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').rep
     /* Las líneas largas se parten con sangría, para que se vea dónde empieza cada una. */
     pre { padding: 1rem; font-size: 0.78125rem; line-height: 1.6; white-space: pre-wrap; } pre span { display: block; padding-left: 1.5em; text-indent: -1.5em; }
 
-    .destacado, .otros { grid-template-columns: minmax(0, 1fr); } .destacado { padding: 1.5rem 1.25rem; }
-    /* En móvil bastan una regla y una duda. */
-    .destacado .traza > .cabeza, .traza li:nth-child(2) { display: none; } .traza li { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .traza ul { gap: 1.5rem; }
-    .salida::before { right: auto; left: 1.5rem; top: -1rem; width: 2px; height: 1rem; transform-origin: top; animation: none; } .salida::after { left: calc(1.5rem - 4px); top: -5px; }
-    .otros { gap: 1.25rem; margin-top: 1.75rem; } .otros h3 a { display: inline-block; padding-block: 0.4rem; } .otros p { margin-top: 0; }
-    .lab { columns: 1; } .lab details { padding: 0; } .lab summary { padding: 0.9rem 0 0.9rem 1.1rem; text-indent: -1.1rem; touch-action: manipulation; }
-    .lab p { margin: 0; padding-left: 1.1rem; } .lab p a { padding-block: 0.6rem; } .lab p:last-child { padding-bottom: 0.5rem; }
     dl { gap: 1.25rem; }
   }
   @media (max-width: 359px) { .lectura { min-height: 8.1rem; } h1 { font-size: 2rem; } .placa button { padding-inline: 0.25rem; } }

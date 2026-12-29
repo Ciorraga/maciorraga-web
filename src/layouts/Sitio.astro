@@ -1,0 +1,80 @@
+---
+// Lo que comparten todas las páginas: cabecera, contacto y estilos generales.
+import '@fontsource-variable/geologica/wght.css';
+import Base from './Base.astro';
+import { contacto, correoOculto } from '../lib/contenido';
+import { sitio } from '../data/sitio';
+
+interface Props { titulo?: string; descripcion?: string }
+const ruta = Astro.url.pathname.replace(/\/?$/, '/');
+// En la portada, el logo e Inicio suben arriba del todo en vez de recargar la página.
+const inicio = ruta === '/' ? '#top' : '/';
+const SECCIONES = [{ texto: 'Proyectos', url: '/proyectos/' }, { texto: 'Laboratorio', url: '/laboratorio/' }];
+const ICONOS = {
+  github: 'M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3',
+  linkedin: 'M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM4.4 9.3v10.2h3.3V9.3ZM6 4.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8ZM9.8 9.3v10.2h3.3v-5.4c0-1.6.7-2.4 1.8-2.4 1.2 0 1.6.9 1.6 2.4v5.4h3.3v-6.1c0-2.9-1.5-4.3-3.6-4.3-1.6 0-2.5.8-3.1 1.7V9.3Z',
+  correo: 'M3 3.5h18a2 2 0 0 1 2 2v.7l-11 6.6L1 6.200v-.7a2 2 0 0 1 2-2ZM1 8.6l11 6.600 11-6.600v9.900a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z',
+};
+---
+<Base {...Astro.props}>
+  <div class="pagina">
+    <header>
+      <div class="quien">
+        <a href={inicio} class="marca"><svg viewBox="16 16 88 88" aria-hidden="true"><path d="M16 16H36L60 44L84 16H104V52H84V36L60 64L36 36V104H16V16ZM46 66H104V82H64V88H104V104H46V66Z" /></svg>{sitio.marca}</a>
+        <ul aria-label="Contacto">
+          {contacto.map((c) => <li><a href={c.url} aria-label={c.texto} title={c.texto}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS[c.icono]} /></svg></a></li>)}
+          {correoOculto && <li><button type="button" data-correo={correoOculto} aria-label="Enviar un correo" title="Enviar un correo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS.correo} /></svg></button></li>}
+        </ul>
+      </div>
+      <nav aria-label="Principal">
+        <a href={inicio} aria-current={ruta === '/' ? 'page' : undefined}>Inicio{ruta === '/' && <span class="raya" />}</a>
+        <a href="/#ia">IA</a>
+        {SECCIONES.map((s) => <a href={s.url} aria-current={ruta === s.url ? 'page' : ruta.startsWith(s.url) ? 'true' : undefined}>{s.texto}{ruta.startsWith(s.url) && <span class="raya" />}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </div>
+</Base>
+
+<script>
+  const sobre = document.querySelector<HTMLButtonElement>('[data-correo]');
+  const correo = () => [...atob(sobre!.dataset.correo!)].reverse().join('');
+  for (const e of ['pointerenter', 'focus']) sobre?.addEventListener(e, () => (sobre.title = correo()));
+  sobre?.addEventListener('click', () => (location.href = `mailto:${correo()}`));
+</script>
+
+<style is:global>
+  .pagina { --sup: #121733; --linea: #303a73; --suave: #b8c0e6; --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, monospace;
+    font: 350 1.0625rem/1.6 'Geologica Variable', sans-serif; color: #eef0ff; padding: 0 clamp(1.25rem, 5vw, 5rem) 5rem; max-width: 1680px; margin: auto; }
+  .grande { font-size: clamp(2rem, 3.6vw, 3.4rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1.05; margin: 6rem 0 2rem; }
+  h3 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; overflow-wrap: anywhere; }
+  h1.grande { margin-top: clamp(3rem, 7vw, 6rem); }
+  @media (max-width: 760px) {
+    .pagina { font-size: 1rem; padding: 0 1.25rem 3.5rem; }
+    .grande { margin: 4rem 0 1.25rem; } h3 { font-size: 1.375rem; }
+  }
+</style>
+<style>
+  /* El fondo llega a los bordes de la ventana aunque el contenido tenga ancho máximo. */
+  header { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; background: #0a0d1f; box-shadow: 0 0 0 100vmax #0a0d1f; clip-path: inset(0 -100vmax); }
+  .quien { display: flex; align-items: center; gap: 0.9rem; } .quien ul { display: flex; }
+  .quien li a, .quien button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 7px; color: var(--suave); transition: color 200ms, background 200ms; }
+  .quien li a:hover, .quien button:hover { color: #fff; background: #1e2650; } .quien svg { width: 1.25rem; height: 1.25rem; } .quien .marca svg { width: 1.625rem; height: 1.625rem; }
+  header a { text-decoration: none; } header nav { display: flex; gap: 1.75rem; color: var(--suave); } header nav a:hover { color: #fff; }
+  .marca { display: flex; align-items: center; gap: 0.6rem; font-weight: 650; font-size: 1.2rem; letter-spacing: -0.03em; }
+  .quien path { fill: currentColor; }
+  header nav a { position: relative; } header nav a[aria-current] { color: #fff; }
+  /* La raya viaja de una sección a otra al cambiar de página. */
+  .raya { position: absolute; inset: auto 0 -0.35rem; height: 2px; border-radius: 1px; background: #ff7aa8; view-transition-name: raya; }
+  header { view-transition-name: cabecera; }
+  @media (max-width: 760px) {
+    /* Dos filas: marca y contacto se van al bajar, y las secciones se quedan fijas. */
+    header { flex-direction: column; align-items: stretch; gap: 0; padding: 0; top: -3.5rem; }
+    .quien { justify-content: space-between; height: 3.5rem; } .quien ul { margin-right: -0.75rem; } .quien li a, .quien button { width: 2.75rem; height: 2.75rem; }
+    .marca { padding-block: 0.5rem; } header nav { gap: 0.5rem; margin-inline: -0.75rem; } header nav a { padding: 0 0.75rem; line-height: 2.75rem; font-size: 0.9375rem; }
+    .raya { inset: auto 0.75rem 0.35rem; }
+  }
+  @media (max-width: 359px) { header nav { gap: 0; } header nav a { padding-inline: 0.6rem; } .raya { inset-inline: 0.6rem; } }
+</style>

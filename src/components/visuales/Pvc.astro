@@ -1,0 +1,33 @@
+---
+// La aplicación ya no llega a su volumen; el inspector sí, y solo para leer.
+---
+<div>
+  <ul class="mapa">
+    <li class="caida"><strong>Tu aplicación</strong><span>Rota o borrada</span></li>
+    <li class="volumen"><strong>El volumen</strong><span>Los datos siguen ahí</span></li>
+    <li class="inspector"><strong>pvc-inspector</strong><span>Entra en solo lectura</span></li>
+  </ul>
+  <pre tabindex="0" aria-label="Órdenes para usar pvc-inspector"><code><span># Lo enciendes cuando hace falta</span>
+kubectl scale deployment pvc-inspector --replicas=1
+<span># Entras a mirar los ficheros</span>
+kubectl exec -it deployment/pvc-inspector -- sh
+<span># Y lo apagas al terminar</span>
+kubectl scale deployment pvc-inspector --replicas=0</code></pre>
+</div>
+
+<style>
+  .mapa { --hueco: clamp(1.75rem, 3vw, 3rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hueco); }
+  li { --c: #5cc0ff; position: relative; display: grid; align-content: center; min-height: 6.5rem; padding: 0.9rem 1rem; border-radius: 7px; line-height: 1.35; background: #0a0d1f; box-shadow: inset 0 0 0 1px var(--c); }
+  li strong { font-weight: 600; color: var(--c); overflow-wrap: anywhere; } li span { margin-top: 0.3rem; font-size: 0.875rem; color: #d5daf5; }
+  .caida { --c: #ff9dbf; background: none; box-shadow: none; border: 2px dashed var(--c); }
+  .inspector { --c: #8be3b4; }
+  /* El tramo de la izquierda está cortado; el de la derecha, conectado. */
+  .volumen::before, .inspector::before { content: ''; position: absolute; right: 100%; top: calc(50% - 1px); width: var(--hueco); height: 2px; background: var(--c); }
+  .volumen::before { background: linear-gradient(90deg, #ff9dbf 28%, transparent 28% 72%, #ff9dbf 72%); }
+  pre { margin: 1.5rem 0 0; padding: 1rem 1.25rem; border-radius: 7px; background: var(--sup); font: 0.8125rem/1.7 var(--mono); color: #d5daf5; white-space: pre-wrap; overflow-wrap: anywhere; } code { font: inherit; } pre span { color: var(--suave); }
+  @media (max-width: 760px) {
+    .mapa { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } li { min-height: 0; }
+    .volumen::before, .inspector::before { right: auto; left: 1.5rem; top: -1.25rem; width: 2px; height: 1.25rem; }
+    .volumen::before { background: linear-gradient(#ff9dbf 28%, transparent 28% 72%, #ff9dbf 72%); }
+  }
+</style>

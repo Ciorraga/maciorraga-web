@@ -1,0 +1,40 @@
+---
+// Todas las pruebas, agrupadas por tema. Primero los temas con más.
+import Sitio from '../layouts/Sitio.astro';
+import { cargar } from '../lib/contenido';
+import { sitio } from '../data/sitio';
+
+const { laboratorio } = await cargar();
+const temas = [...new Set(laboratorio.map((l) => l.tema))]
+  .map((tema) => ({ tema, pruebas: laboratorio.filter((l) => l.tema === tema) }))
+  .sort((a, b) => b.pruebas.length - a.pruebas.length);
+---
+<Sitio titulo={`Laboratorio | ${sitio.nombre}`} descripcion="Pruebas pequeñas con Spring Boot, JPA, Keycloak, Liquibase y SonarQube: la pregunta, lo que saqué en claro y el código.">
+  <h1 class="grande">Laboratorio</h1>
+  <p class="intro">Pruebas pequeñas para responder a una pregunta concreta. Cada una tiene su código en GitHub.</p>
+  {temas.map(({ tema, pruebas }) => (
+    <section>
+      <h2>{tema[0].toUpperCase() + tema.slice(1)}</h2>
+      <div class="pruebas">
+        {pruebas.map((l) => (
+          <article>
+            <h3>{l.pregunta}</h3>
+            <p>{l.resultado}</p>
+            <p class="enlaces">{l.enlaces.map((e) => <a href={e.url}>{e.texto}</a>)}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</Sitio>
+
+<style>
+  .intro { max-width: 42rem; font-size: 1.1875rem; color: var(--suave); }
+  section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 1.5rem clamp(2rem, 5vw, 5rem); margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--linea); }
+  h2 { font-size: 1.6rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.035em; color: #5cc0ff; }
+  .pruebas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 2.25rem clamp(2rem, 4vw, 4rem); }
+  h3 { font-size: 1.2rem; line-height: 1.3; } article p { margin-top: 0.6rem; color: var(--suave); }
+  .enlaces { display: flex; flex-wrap: wrap; gap: 0 1.25rem; } .enlaces a { padding-block: 0.3rem; overflow-wrap: anywhere; } .enlaces a:hover { color: #fff; }
+  @media (max-width: 900px) { section { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .intro { font-size: 1.0625rem; } section { margin-top: 2.25rem; padding-top: 1.5rem; } }
+</style>
