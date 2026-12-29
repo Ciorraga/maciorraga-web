@@ -2,7 +2,6 @@
 titulo: "backend-common-toolkit"
 resumen: "Librería Java con lo que se repite en cada servicio Spring Boot: errores HTTP, validación, API Keys, cifrado y paginación. Tiene módulos aparte para JPA y MongoDB."
 estado: "publicado"
-destacado: true
 oathforge: true
 areas: ["backend", "software-engineering", "arquitectura"]
 tecnologias: ["java", "spring-boot", "maven", "rest", "openapi", "jpa", "mongodb"]

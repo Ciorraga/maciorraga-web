@@ -43,6 +43,10 @@
     "lenguaje": "Java",
     "licencia": null
   },
+  "Oathforge/LevantIA": {
+    "lenguaje": "Python",
+    "licencia": "Apache-2.0"
+  },
   "Oathforge/backend-common-toolkit": {
     "lenguaje": "Java",
     "licencia": "Apache-2.0"

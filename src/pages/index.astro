@@ -5,6 +5,7 @@ import Base from '../layouts/Base.astro';
 import { AMBITOS, cargar, contacto, correoOculto } from '../lib/contenido';
 import { ALTO, ALTO_MOVIL, ANCHO, ANCHO_MOVIL, CENTRO, PISTAS, POSICIONES, POSICIONES_MOVIL, trazar, trazarMovil } from '../data/placa';
 import { metodo } from '../data/metodo';
+import { traza } from '../data/levantia';
 import { sitio } from '../data/sitio';
 
 const { areas, tecnologias, laboratorio, destacado, otros } = await cargar();
@@ -31,8 +32,8 @@ const fichas = tecnologias.filter((t) => POSICIONES[t.id]).map((t) => ({ ...t, c
 const inicial = fichas.find((f) => f.id === CENTRO)!;
 // Las áreas de IA ya se cuentan en su propia sección.
 const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
-const [base, ...modulos] = destacado.enlaces;
-const corto = (s: string) => s.replace('backend-common-toolkit-', '').replace('jpa', 'JPA').replace('mongo', 'MongoDB');
+/** Nombre de un módulo sin el del proyecto al que pertenece. */
+const corto = (s: string, proyecto: string) => s.replace(`${proyecto}-`, '').replace('jpa', 'JPA').replace('mongo', 'MongoDB');
 ---
 <Base>
   <div class="pagina" id="inicio">
@@ -113,20 +114,35 @@ const corto = (s: string) => s.replace('backend-common-toolkit-', '').replace('j
 
       <section id="proyectos">
         <h2 class="grande">Proyectos</h2>
-        <article class="toolkit">
+        <article class="destacado">
           <div>
             <h3>{destacado.nombre}</h3>
             <p>{destacado.resumen}</p>
-            <p>Publicado en <a href={sitio.oathforge.url}>OathForge</a>, un grupo de tres amigos que hacemos software libre.</p>
+            <p>Cada afirmación cita su origen. Lo que no está claro lo pregunta, y lo que no está en las fuentes no se lo inventa.</p>
+            <a class="boton" href={destacado.enlaces[0].url}>Ver LevantIA en GitHub</a>
+            <p class="nota">Publicado en <a href={sitio.oathforge.url}>OathForge</a>, un grupo de tres amigos que hacemos software libre.</p>
           </div>
-          <div class="modulos">
-            <span>Tu servicio Spring Boot</span>
-            <div>{modulos.map((m) => <a href={m.url}>{corto(m.texto)}</a>)}</div>
-            <a class="base" href={base.url}>Módulo base</a>
+          <div class="traza">
+            <p class="cabeza" aria-hidden="true"><span>Tu documentación</span><span>Levantamiento funcional</span></p>
+            <ul>
+              {traza.map((t) => (
+                <li class:list={{ duda: t.tipo !== 'Regla' }}>
+                  <div class="cita"><q>{t.cita}</q><small>{t.fuente}</small></div>
+                  <div class="salida"><strong>{t.tipo}</strong><p>{t.salida}</p></div>
+                </li>
+              ))}
+            </ul>
+            <p class="nota">Ejemplo ilustrativo y simplificado, con la biblioteca ficticia que trae el repositorio.</p>
           </div>
         </article>
         <div class="otros">
-          {otros.map((p) => <article><h3><a href={p.enlaces[0]?.url}>{p.nombre}</a></h3><p>{p.resumen}</p></article>)}
+          {otros.map((p) => (
+            <article>
+              <h3><a href={p.enlaces[0]?.url}>{p.nombre}</a></h3>
+              <p>{p.resumen}</p>
+              {p.enlaces.length > 1 && <p class="modulos">{p.oathforge && 'De OathForge. '}Módulos: {p.enlaces.slice(1).map((m) => <a href={m.url}>{corto(m.texto, p.nombre)}</a>)}</p>}
+            </article>
+          ))}
         </div>
       </section>
 
@@ -222,12 +238,22 @@ const corto = (s: string) => s.replace('backend-common-toolkit-', '').replace('j
   pre { margin: 0; padding: 1.25rem; overflow-x: auto; font: 0.875rem/1.7 var(--mono); color: #d5daf5; } pre:focus-visible { outline-offset: -3px; }
   code { font: inherit; } .t { color: #ff9dbf; } .k { color: #8fd3ff; } .h { color: #8be3b4; } .f { color: #ffc566; }
 
-  .toolkit { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: 16px; background: #1a2150; }
-  .toolkit h3 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); } .toolkit p { margin-top: 0.9rem; color: #d5daf5; max-width: 34rem; }
-  .modulos, .modulos div { display: grid; gap: 8px; } .modulos div { grid-auto-flow: column; grid-auto-columns: 1fr; }
-  .modulos a, .modulos span { display: grid; place-items: center; min-height: 4rem; border-radius: 7px; font-weight: 550; text-decoration: none; background: #ab98ff; color: #0a0d1f; }
-  .modulos span { background: none; color: inherit; border: 2px dashed #7f8bd0; } .modulos .base { background: #5cc0ff; min-height: 5.5rem; } .modulos a:hover { background: #fff; }
-  .otros { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 5vw, 5rem); margin-top: 2.5rem; padding-inline: clamp(0rem, 4vw, 3.5rem); } .otros p { margin-top: 0.4rem; color: var(--suave); }
+  .destacado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; padding: clamp(1.5rem, 3.5vw, 3.25rem); border-radius: 16px; background: #1a2150; }
+  .destacado h3 { font-size: clamp(2rem, 3.2vw, 3rem); letter-spacing: -0.05em; } .destacado > div > p { margin-top: 0.9rem; color: #d5daf5; max-width: 34rem; }
+  .destacado .nota { font-size: 0.875rem; color: var(--suave); }
+  .boton { display: inline-block; margin-top: 1.5rem; padding: 0.7rem 1.2rem; border-radius: 7px; font-weight: 550; text-decoration: none; background: #ff7aa8; color: #0a0d1f; transition: background 200ms; } .boton:hover { background: #fff; }
+  /* Cada fila une una frase de la documentación con lo que el agente saca de ella. */
+  .traza { --hueco: clamp(1.75rem, 3vw, 3rem); } .traza ul { display: grid; gap: 0.75rem; }
+  .traza li, .traza .cabeza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--hueco); }
+  .destacado .traza > .cabeza { margin: 0 0 0.75rem; max-width: none; font-weight: 550; color: #eef0ff; }
+  .traza li { --c: #5cc0ff; } .traza .duda { --c: #ffc566; }
+  .cita, .salida { padding: 0.9rem 1.1rem; border-radius: 7px; font-size: 0.9375rem; line-height: 1.45; }
+  .cita { background: var(--sup); color: #d5daf5; } .cita small { display: block; margin-top: 0.4rem; font: 0.75rem/1.5 var(--mono); color: var(--suave); }
+  .salida { position: relative; background: #0a0d1f; box-shadow: inset 0 0 0 1px var(--c); } .salida strong { font-weight: 600; color: var(--c); }
+  .salida::before { content: ''; position: absolute; right: 100%; top: calc(50% - 1px); width: var(--hueco); height: 2px; background: var(--c); transform-origin: left; }
+  .salida::after { content: ''; position: absolute; left: -5px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .otros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(2rem, 4vw, 4rem); margin-top: 2.5rem; } .otros h3 { font-size: 1.3rem; } .otros p { margin-top: 0.4rem; color: var(--suave); }
+  .otros .modulos a { margin-right: 0.75rem; }
   .lab { columns: 2; column-gap: clamp(2rem, 5vw, 5rem); }
   .lab details { break-inside: avoid; border-bottom: 1px solid var(--linea); padding: 1rem 0; } .lab summary { cursor: pointer; font-weight: 500; } .lab summary::marker { color: #5cc0ff; } .lab summary:hover { color: #9ad8ff; }
   .lab p { margin-top: 0.6rem; color: var(--suave); display: flex; flex-wrap: wrap; gap: 0 1rem; }
@@ -242,15 +268,18 @@ const corto = (s: string) => s.replace('backend-common-toolkit-', '').replace('j
       .metodo > li::before { opacity: 1; background: linear-gradient(#ff7aa8, #ff7aa8) 0 0 / 100% 100% no-repeat #333d78; animation-name: corriente; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --paso; animation-range: cover 0% cover 100%; }
       .metodo > li::after { animation-name: encender; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --paso; animation-range: cover 0% cover 8%; }
       .metodo > li:last-child::after { animation-name: encender, llenar; }
+      .salida::before { animation-name: unir; animation-timing-function: ease-out; animation-fill-mode: both; animation-timeline: view(); animation-range: entry 100% cover 45%; }
       .placa::before { animation-name: fondo; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0px 900px; }
     }
   }
   @keyframes corriente { from { background-size: 100% 0%; } }
   @keyframes encender { from { border-color: #4a569c; box-shadow: 0 0 0 0 #ff7aa800; } to { border-color: #ff7aa8; box-shadow: 0 0 0 6px #ff7aa833; } }
   @keyframes llenar { from { background-color: #0a0d1f; } }
+  @keyframes unir { from { transform: scaleX(0); } }
   @keyframes fondo { to { transform: translateY(130px); } }
 
   @media (max-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; } .leyenda { grid-column: 1; } .lectura { min-height: 7.5rem; } }
+  @media (max-width: 1100px) { .destacado { grid-template-columns: minmax(0, 1fr); } }
   /* Móvil y móvil apaisado: la lectura es una ficha pegada al borde inferior mientras la placa está a la vista. */
   @media (max-width: 760px), (max-width: 1100px) and (max-height: 500px) {
     .hero { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 1.25rem 0; } .lema { display: contents; }
@@ -280,8 +309,11 @@ const corto = (s: string) => s.replace('backend-common-toolkit-', '').replace('j
     /* Las líneas largas se parten con sangría, para que se vea dónde empieza cada una. */
     pre { padding: 1rem; font-size: 0.78125rem; line-height: 1.6; white-space: pre-wrap; } pre span { display: block; padding-left: 1.5em; text-indent: -1.5em; }
 
-    .toolkit, .otros { grid-template-columns: minmax(0, 1fr); } .toolkit { gap: 1.75rem; padding: 1.5rem 1.25rem; } .modulos a, .modulos span { min-height: 3.25rem; } .modulos .base { min-height: 4rem; }
-    .otros { padding-inline: 0; gap: 1.25rem; margin-top: 1.75rem; } .otros h3 a { display: inline-block; padding-block: 0.4rem; } .otros p { margin-top: 0; }
+    .destacado, .otros { grid-template-columns: minmax(0, 1fr); } .destacado { padding: 1.5rem 1.25rem; }
+    /* En móvil bastan una regla y una duda. */
+    .destacado .traza > .cabeza, .traza li:nth-child(2) { display: none; } .traza li { grid-template-columns: minmax(0, 1fr); gap: 1rem; } .traza ul { gap: 1.5rem; }
+    .salida::before { right: auto; left: 1.5rem; top: -1rem; width: 2px; height: 1rem; transform-origin: top; animation: none; } .salida::after { left: calc(1.5rem - 4px); top: -5px; }
+    .otros { gap: 1.25rem; margin-top: 1.75rem; } .otros h3 a { display: inline-block; padding-block: 0.4rem; } .otros p { margin-top: 0; }
     .lab { columns: 1; } .lab details { padding: 0; } .lab summary { padding: 0.9rem 0 0.9rem 1.1rem; text-indent: -1.1rem; touch-action: manipulation; }
     .lab p { margin: 0; padding-left: 1.1rem; } .lab p a { padding-block: 0.6rem; } .lab p:last-child { padding-bottom: 0.5rem; }
     dl { gap: 1.25rem; }
