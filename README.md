@@ -7,7 +7,7 @@
 Personal website of Miguel Á. Ciorraga, senior developer.<br />
 Backend, architecture and agentic software development.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-ff7aa8)](package.json)
+[![Version](https://img.shields.io/badge/version-1.1.0-ff7aa8)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-5cc0ff)](LICENSE)
 [![Astro](https://img.shields.io/badge/Astro-7-BC52EE?logo=astro&logoColor=white)](https://astro.build)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
