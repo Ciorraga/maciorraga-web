@@ -1,0 +1,58 @@
+{
+  "Ciorraga/ProblemDetail-Swagger-POC": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/Spring-cache-poc-ESP": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/dev-scripts": {
+    "lenguaje": "Python",
+    "licencia": "MIT"
+  },
+  "Ciorraga/hibernate-envers-poc-ESP": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/jpa-relational-model-poc": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/keycloak-postgre-poc-ESP": {
+    "lenguaje": null,
+    "licencia": null
+  },
+  "Ciorraga/keycloak-spring-poc-ESP": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/pvc-inspector-k8s": {
+    "lenguaje": null,
+    "licencia": null
+  },
+  "Ciorraga/sonar-docker-compose-POC-ESP": {
+    "lenguaje": null,
+    "licencia": null
+  },
+  "Ciorraga/spring-boot-liquibase-poc-ESP": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Ciorraga/spring-data-qbe-poc-ESP": {
+    "lenguaje": "Java",
+    "licencia": null
+  },
+  "Oathforge/backend-common-toolkit": {
+    "lenguaje": "Java",
+    "licencia": "Apache-2.0"
+  },
+  "Oathforge/backend-common-toolkit-jpa": {
+    "lenguaje": "Java",
+    "licencia": "Apache-2.0"
+  },
+  "Oathforge/backend-common-toolkit-mongo": {
+    "lenguaje": "Java",
+    "licencia": "Apache-2.0"
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <!-- M+C Geometric Block Monogram (Maciorraga) -->
+  <!-- M shape: left vertical bar, diagonal peak down to center and up to right top, short right return -->
+  <path d="M16 16H36L60 44L84 16H104V52H84V36L60 64L36 36V104H16V16Z" fill="#FFFFFF"/>
+  <!-- C shape: nested cleanly below the right arm of the M -->
+  <path d="M46 66H104V82H64V88H104V104H46V66Z" fill="#FFFFFF"/>
+</svg>
