@@ -1,0 +1,33 @@
+# Dependencias
+node_modules/
+
+# Compilación
+dist/
+.astro/
+*.tsbuildinfo
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+
+# Registros
+*.log
+
+# Despliegue
+.vercel/
+.netlify/
+.wrangler/
+
+# Editores y herramientas
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.claude/
+.codegraph/
+
+# Sistema
+.DS_Store
+Thumbs.db

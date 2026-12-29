@@ -1,0 +1,288 @@
+[
+  {
+    "id": "java",
+    "nombre": "Java",
+    "ambito": "construir",
+    "uso": "Lenguaje principal para servicios y librerías.",
+    "areas": [
+      "software-engineering",
+      "backend",
+      "modernizacion"
+    ]
+  },
+  {
+    "id": "spring-boot",
+    "nombre": "Spring Boot",
+    "ambito": "construir",
+    "uso": "Base de los servicios backend y de casi todas las pruebas del laboratorio.",
+    "areas": [
+      "backend",
+      "modernizacion"
+    ]
+  },
+  {
+    "id": "maven",
+    "nombre": "Maven",
+    "ambito": "construir",
+    "uso": "Compilar, versionar y publicar librerías Java.",
+    "areas": [
+      "software-engineering"
+    ]
+  },
+  {
+    "id": "python",
+    "nombre": "Python",
+    "ambito": "construir",
+    "uso": "Scripts y utilidades de línea de comandos.",
+    "areas": [
+      "software-engineering",
+      "devops"
+    ]
+  },
+  {
+    "id": "rest",
+    "nombre": "APIs REST",
+    "ambito": "integrar",
+    "uso": "Contratos entre servicios, documentados con OpenAPI y con errores consistentes.",
+    "areas": [
+      "backend",
+      "arquitectura"
+    ]
+  },
+  {
+    "id": "eventos",
+    "nombre": "Eventos",
+    "ambito": "integrar",
+    "uso": "Desacoplar sistemas que no necesitan responderse al momento.",
+    "areas": [
+      "arquitectura"
+    ]
+  },
+  {
+    "id": "openapi",
+    "nombre": "OpenAPI",
+    "ambito": "integrar",
+    "uso": "Documentar y probar las APIs desde su propio contrato.",
+    "areas": [
+      "backend",
+      "spec-driven"
+    ]
+  },
+  {
+    "id": "jpa",
+    "nombre": "JPA e Hibernate",
+    "ambito": "integrar",
+    "uso": "Persistencia relacional, auditoría e historial de cambios.",
+    "areas": [
+      "backend"
+    ]
+  },
+  {
+    "id": "postgresql",
+    "nombre": "PostgreSQL",
+    "ambito": "integrar",
+    "uso": "Persistencia relacional de los servicios, con JPA e Hibernate.",
+    "areas": [
+      "backend"
+    ]
+  },
+  {
+    "id": "mongodb",
+    "nombre": "MongoDB",
+    "ambito": "integrar",
+    "uso": "Persistencia documental cuando el modelo lo pide.",
+    "areas": [
+      "backend"
+    ]
+  },
+  {
+    "id": "liquibase",
+    "nombre": "Liquibase",
+    "ambito": "integrar",
+    "uso": "Versionar el esquema de la base de datos junto al código.",
+    "areas": [
+      "backend",
+      "modernizacion"
+    ]
+  },
+  {
+    "id": "keycloak",
+    "nombre": "Keycloak",
+    "ambito": "integrar",
+    "uso": "Login e identidad (IdP) fuera del código de cada servicio, con OpenID Connect.",
+    "areas": [
+      "arquitectura"
+    ]
+  },
+  {
+    "id": "docker",
+    "nombre": "Docker",
+    "ambito": "operar",
+    "uso": "Entornos locales que se levantan igual en cualquier equipo.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "kubernetes",
+    "nombre": "Kubernetes",
+    "ambito": "operar",
+    "uso": "Desplegar servicios, también sobre OpenShift, e inspeccionarlos cuando algo falla.",
+    "areas": [
+      "devops",
+      "arquitectura"
+    ]
+  },
+  {
+    "id": "openshift",
+    "nombre": "OpenShift",
+    "ambito": "operar",
+    "uso": "Despliegue y gestión de entornos sobre Kubernetes.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "ci-cd",
+    "nombre": "CI/CD",
+    "ambito": "operar",
+    "uso": "Llevar un cambio de la rama al entorno sin pasos manuales.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "sonarqube",
+    "nombre": "SonarQube",
+    "ambito": "operar",
+    "uso": "Revisar la calidad del código antes de integrarlo.",
+    "areas": [
+      "software-engineering",
+      "devops"
+    ]
+  },
+  {
+    "id": "bash",
+    "nombre": "Linux y Bash",
+    "ambito": "operar",
+    "uso": "Automatizar tareas repetidas y mantener equipos propios.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "especificaciones",
+    "nombre": "Especificaciones",
+    "ambito": "razonar",
+    "uso": "Punto de partida común para personas y agentes.",
+    "areas": [
+      "spec-driven",
+      "modernizacion"
+    ]
+  },
+  {
+    "id": "contexto",
+    "nombre": "Ingeniería de contexto",
+    "ambito": "razonar",
+    "uso": "Dar al modelo lo que necesita y nada más: código, documentación propia y RAG.",
+    "areas": [
+      "inteligencia-artificial",
+      "sistemas-agenticos",
+      "spec-driven"
+    ]
+  },
+  {
+    "id": "skills",
+    "nombre": "Skills",
+    "ambito": "razonar",
+    "uso": "Instrucciones reutilizables para tareas concretas de un agente.",
+    "areas": [
+      "sistemas-agenticos"
+    ]
+  },
+  {
+    "id": "workflows",
+    "nombre": "Workflows agénticos",
+    "ambito": "razonar",
+    "uso": "Encadenar agentes con fases, revisiones y criterios de salida.",
+    "areas": [
+      "sistemas-agenticos"
+    ]
+  },
+  {
+    "id": "mcp",
+    "nombre": "MCP",
+    "ambito": "razonar",
+    "uso": "Conectar modelos con herramientas y datos mediante un protocolo común.",
+    "areas": [
+      "sistemas-agenticos",
+      "inteligencia-artificial"
+    ]
+  },
+  {
+    "id": "rag",
+    "nombre": "RAG",
+    "ambito": "razonar",
+    "uso": "Responder a partir de documentación propia y no solo del modelo.",
+    "areas": [
+      "inteligencia-artificial"
+    ]
+  },
+  {
+    "id": "claude",
+    "nombre": "Claude",
+    "ambito": "razonar",
+    "uso": "Modelo y agente de terminal para planificar, implementar y revisar cambios.",
+    "areas": [
+      "sistemas-agenticos",
+      "inteligencia-artificial"
+    ]
+  },
+  {
+    "id": "codex",
+    "nombre": "Codex",
+    "ambito": "razonar",
+    "uso": "El agente de programación de OpenAI, para delegar tareas acotadas.",
+    "areas": [
+      "sistemas-agenticos",
+      "inteligencia-artificial"
+    ]
+  },
+  {
+    "id": "opencode",
+    "nombre": "OpenCode",
+    "ambito": "razonar",
+    "uso": "Agente de terminal de código abierto, sin atarse a un único modelo.",
+    "areas": [
+      "sistemas-agenticos",
+      "inteligencia-artificial"
+    ]
+  },
+  {
+    "id": "aws",
+    "nombre": "AWS",
+    "ambito": "operar",
+    "uso": "Nube de Amazon para desplegar servicios y apoyarse en los que ya gestiona.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "azure",
+    "nombre": "Azure",
+    "ambito": "operar",
+    "uso": "Nube de Microsoft para desplegar servicios e integrarlos con la empresa.",
+    "areas": [
+      "devops"
+    ]
+  },
+  {
+    "id": "frontend",
+    "nombre": "Frontend",
+    "ambito": "construir",
+    "uso": "Lo justo para darle cara a un servicio. Esta web está hecha con Astro y TypeScript.",
+    "areas": [
+      "software-engineering"
+    ]
+  }
+]

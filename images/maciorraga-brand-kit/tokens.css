@@ -1,0 +1,12 @@
+:root {
+  /* Maciorraga Minimal Dark - Color Palette */
+  --bg-primary: #0B101E;
+  --text-primary: #FFFFFF;
+  --border-slate: #2A344D;
+  --text-secondary: #8E9AAF;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-weight-body: 400;
+  --font-weight-heading: 700;
+}

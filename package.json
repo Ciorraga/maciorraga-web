@@ -1,0 +1,32 @@
+{
+  "name": "maciorraga-web",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "sync:github": "node scripts/sync-github.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2.1",
+    "@fontsource-variable/geologica": "^6.0.1",
+    "astro": "^7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  },
+  "license": "MIT",
+  "description": "Personal website of Miguel Á. Ciorraga: backend, architecture and agentic software development.",
+  "homepage": "https://maciorraga.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ciorraga/maciorraga-web.git"
+  }
+}

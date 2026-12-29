@@ -1,0 +1,60 @@
+---
+import { sitio } from '../data/sitio';
+const FONDO = '#0a0d1f';
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const imagen = new URL('/og.png', Astro.site).href;
+// Datos para buscadores. El correo no va aquí a propósito: los bots lo leerían.
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: sitio.nombre,
+  alternateName: sitio.marca,
+  jobTitle: 'Desarrollador senior',
+  url: new URL('/', Astro.site).href,
+  sameAs: [sitio.github, sitio.linkedin].filter(Boolean),
+  knowsAbout: ['Java', 'Spring Boot', 'Arquitectura de software', 'Kubernetes', 'Agentes de IA', 'Spec-Driven Development'],
+};
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{sitio.titulo}</title>
+    <meta name="description" content={sitio.descripcion} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content={sitio.marca} />
+    <meta property="og:title" content={sitio.titulo} />
+    <meta property="og:description" content={sitio.descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Diseño y construyo software, con agentes y sin ellos." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(persona)} />
+    <meta name="theme-color" content={FONDO} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body style={`background:${FONDO}`}>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  /* Al saltar a una sección, deja aire sobre el título. */
+  html { scroll-padding-top: 6.5rem; }
+  @media (max-width: 760px) { html { scroll-padding-top: 4.75rem; } }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { margin: 0; }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
