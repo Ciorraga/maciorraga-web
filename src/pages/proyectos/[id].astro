@@ -1,0 +1,67 @@
+---
+// La ficha completa de un proyecto. El texto sale del cuerpo de su Markdown.
+import { getEntry, render } from 'astro:content';
+import Sitio from '../../layouts/Sitio.astro';
+import Tablero from '../../components/Tablero.astro';
+import Visual from '../../components/Visual.astro';
+import { cargar } from '../../lib/contenido';
+import { sitio } from '../../data/sitio';
+
+export async function getStaticPaths() {
+  const { proyectos, tecnologias } = await cargar();
+  const nombres = new Map<string, string>(tecnologias.map((t) => [t.id, t.nombre]));
+  return proyectos.map((p) => ({
+    params: { id: p.id },
+    props: { p, usa: p.tecnologias.map((t) => nombres.get(t)!), resto: proyectos.filter((x) => x.id !== p.id) },
+  }));
+}
+const { p, usa, resto } = Astro.props;
+const { Content } = await render((await getEntry('proyectos', p.id))!);
+---
+<Sitio titulo={`${p.nombre} | ${sitio.nombre}`} descripcion={p.resumen}>
+  <article style={`--acento:${p.color}`}>
+    <p class="volver"><a href="/proyectos/">Todos los proyectos</a></p>
+    <h1 class="grande">{p.nombre}</h1>
+    <div class="intro">
+      <p>{p.resumen}</p>
+      {p.gancho && <p>{p.gancho}</p>}
+    </div>
+    <a class="boton" href={p.enlaces[0].url}>Ver en GitHub</a>
+    <div class="panel"><Tablero color={p.color} visual={`visual-${p.id}`}><Visual id={p.id} /></Tablero></div>
+    <div class="detalle">
+      <div class="texto"><Content /></div>
+      <dl>
+        <div><dt>Tecnologías</dt><dd>{usa.join(', ')}</dd></div>
+        <div><dt>{p.enlaces.length > 1 ? 'Repositorios' : 'Repositorio'}</dt>{p.enlaces.map((e) => <dd><a href={e.url}>{e.texto}</a></dd>)}</div>
+        {p.enlaces[0].licencia && <div><dt>Licencia</dt><dd>{p.enlaces[0].licencia}</dd></div>}
+        {p.oathforge && <div><dt>Publicado en</dt><dd><a href={sitio.oathforge.url}>OathForge</a>, un grupo de tres amigos que hacemos software libre.</dd></div>}
+      </dl>
+    </div>
+  </article>
+  <nav class="resto" aria-labelledby="resto">
+    <h2 id="resto">Otros proyectos</h2>
+    <ul>{resto.map((x) => <li><a href={x.ruta}>{x.nombre}</a></li>)}</ul>
+  </nav>
+</Sitio>
+
+<style>
+  .volver { margin-top: clamp(2rem, 4vw, 3.5rem); color: var(--suave); } .volver a { display: inline-block; padding-block: 0.4rem; }
+  h1.grande { margin: 0.75rem 0 1.25rem; overflow-wrap: anywhere; }
+  .intro { display: grid; gap: 0.8rem; max-width: 44rem; font-size: 1.1875rem; color: var(--suave); }
+  .boton { display: inline-block; margin-top: 1.75rem; padding: 0.7rem 1.2rem; font-weight: 550; text-decoration: none; background: var(--acento); color: #0a0d1f; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); transition: background 200ms; } .boton:focus-visible { clip-path: none; } .boton:hover { background: #fff; }
+  .panel { max-width: 74rem; margin: 3.5rem auto 0; }
+  .panel:not(:has(.cara > *)) { display: none; }
+  .detalle { display: grid; grid-template-columns: minmax(0, 1fr) 18rem; gap: clamp(2rem, 6vw, 6rem); margin-top: 3.5rem; }
+  .texto { max-width: 44rem; color: #d5daf5; }
+  .texto :global(h2) { margin: 2.75rem 0 0.9rem; font-size: 1.6rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.035em; color: #eef0ff; } .texto :global(:first-child) { margin-top: 0; }
+  .texto :global(p + p) { margin-top: 0.9rem; } .texto :global(ul), .texto :global(ol) { display: grid; gap: 0.75rem; margin: 0.9rem 0; }
+  .texto :global(ol) { padding-left: 1.4rem; } .texto :global(ul li) { position: relative; padding-left: 1.4rem; }
+  .texto :global(ul li)::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 0.8rem; height: 2px; background: var(--acento); }
+  .texto :global(strong) { font-weight: 600; color: #eef0ff; } .texto :global(code) { font: 0.875em/1.6 var(--mono); }
+  .texto :global(pre) { margin: 1rem 0; padding: 1rem 1.25rem; border-radius: 7px; overflow-x: auto; background: var(--sup) !important; }
+  dl { display: grid; gap: 1.5rem; align-content: start; } dt { font-weight: 600; } dd { margin-top: 0.2rem; color: var(--suave); overflow-wrap: anywhere; }
+  .resto { margin-top: 5rem; padding-top: 2rem; border-top: 1px solid var(--linea); } .resto h2 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.035em; }
+  .resto ul { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; margin-top: 0.6rem; } .resto a { display: inline-block; padding-block: 0.4rem; }
+  @media (max-width: 900px) { .detalle { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) { .intro { font-size: 1.0625rem; } .panel { margin-top: 2rem; } .resto { margin-top: 3.5rem; } }
+</style>

@@ -1,0 +1,12 @@
+---
+// Cada proyecto enseña lo que hace a su manera. Si uno no tiene visual, la ficha sale solo con texto.
+import Levantia from './visuales/Levantia.astro';
+import Toolkit from './visuales/Toolkit.astro';
+import Scripts from './visuales/Scripts.astro';
+import Pvc from './visuales/Pvc.astro';
+
+const VISUALES = { levantia: Levantia, 'backend-common-toolkit': Toolkit, 'dev-scripts': Scripts, 'pvc-inspector-k8s': Pvc };
+const { id } = Astro.props as { id: string };
+const Elegido = VISUALES[id as keyof typeof VISUALES];
+---
+{Elegido && <Elegido />}
