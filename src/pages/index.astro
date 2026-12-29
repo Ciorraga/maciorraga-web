@@ -1,5 +1,5 @@
 ---
-// Portada: las tecnologías como un circuito y el trabajo con IA, paso a paso.
+// Portada: las tecnologías como una red de nodos y el trabajo con IA, paso a paso.
 import Sitio from '../layouts/Sitio.astro';
 import { AMBITOS, cargar, COLOR } from '../lib/contenido';
 import { ALTO, ALTO_MOVIL, ANCHO, ANCHO_MOVIL, CENTRO, PISTAS, POSICIONES, POSICIONES_MOVIL, trazar, trazarMovil } from '../data/placa';
@@ -11,7 +11,7 @@ const por = new Map(tecnologias.map((t) => [t.id as string, t]));
 for (const id of [...Object.keys(POSICIONES), ...Object.keys(POSICIONES_MOVIL), ...PISTAS.flatMap(([a, b]) => [a, b])]) if (!por.has(id)) throw new Error(`placa.ts nombra "${id}", que no existe.`);
 for (const id of Object.keys(POSICIONES)) if (!POSICIONES_MOVIL[id]) throw new Error(`A "${id}" le falta sitio en la placa del móvil.`);
 
-const pistas = PISTAS.map(([a, b]) => ({ a, b, d: trazar(a, b), dm: trazarMovil(a, b), c: COLOR[por.get(b)!.ambito], viva: a === CENTRO || b === CENTRO }));
+const pistas = PISTAS.map(([a, b]) => ({ d: trazar(a, b), dm: trazarMovil(a, b), c: COLOR[por.get(b)!.ambito] }));
 const placas = [
   { clase: 'ancha', caja: `0 0 ${ANCHO} ${ALTO}`, trazos: pistas },
   { clase: 'alta', caja: `0 0 ${ANCHO_MOVIL} ${ALTO_MOVIL}`, trazos: pistas.map((p) => ({ ...p, d: p.dm })) },
@@ -21,6 +21,8 @@ const lugar = (id: string) => {
   return `--x:${(x / ANCHO) * 100}%;--y:${(y / ALTO) * 100}%;--mx:${(mx / ANCHO_MOVIL) * 100}%;--my:${(my / ALTO_MOVIL) * 100}%`;
 };
 const fichas = tecnologias.filter((t) => POSICIONES[t.id]).map((t) => ({ ...t, c: COLOR[t.ambito] }));
+/** Los nodos de los que cuelgan otros se pintan más grandes. */
+const EJES = ['spring-boot', 'ci-cd'];
 const inicial = fichas.find((f) => f.id === CENTRO)!;
 // Las áreas de IA ya se cuentan en su propia sección.
 const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
@@ -36,18 +38,19 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
           </div>
         </div>
         <div class="inmersion"><div class="placa" role="group" aria-label="Tecnologías">
+          {/* Sin JS se ven estas líneas. Con él, la red se pinta en el lienzo (src/lib/red.ts). */}
           {placas.map((v) => (
             <svg class={v.clase} viewBox={v.caja} aria-hidden="true">
-              {v.trazos.map((p) => <path class="pista" d={p.d} pathLength="100" />)}
-              {['luz', 'pulso'].map((k) => v.trazos.map((p) => <path d={p.d} pathLength="100" data-a={p.a} data-b={p.b} style={`--c:${p.c}`} class:list={[k, { viva: p.viva }]} />))}
+              {v.trazos.map((p) => <path class="pista" d={p.d} pathLength="100" style={`--c:${p.c}`} />)}
             </svg>
           ))}
+          <canvas aria-hidden="true" />
           {AMBITOS.map((a) => (
             <div class="ambito" style={`--c:${COLOR[a.id]}`}>
               <h2>{a.nombre}</h2>
               {fichas.filter((f) => f.ambito === a.id).map((f) => (
-                <button type="button" data-t={f.id} data-uso={f.uso} data-c={f.c} class:list={{ centro: f.id === CENTRO }} aria-pressed={f.id === CENTRO ? 'true' : 'false'}
-                  style={lugar(f.id)}>{f.nombre}</button>
+                <button type="button" data-t={f.id} data-uso={f.uso} data-c={f.c} class:list={{ centro: f.id === CENTRO, eje: EJES.includes(f.id) }} aria-pressed={f.id === CENTRO ? 'true' : 'false'}
+                  style={lugar(f.id)}><span>{f.nombre}</span></button>
               ))}
             </div>
           ))}
@@ -97,20 +100,14 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
 </Sitio>
 
 <script>
+  import { montarRed } from '../lib/red';
   const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-t]')];
-  const pistas = [...document.querySelectorAll<SVGPathElement>('.placa path[data-a]')];
-  const placa = document.querySelector<HTMLElement>('.placa')!;
-  if (matchMedia('(min-width: 1101px) and (hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-    addEventListener('pointermove', (e) => {
-      placa.style.setProperty('--ry', `${(e.clientX / innerWidth - 0.5) * 14}deg`);
-      placa.style.setProperty('--rx', `${(0.5 - e.clientY / innerHeight) * 12}deg`);
-    }, { passive: true });
-  }
+  const red = montarRed(document.querySelector<HTMLElement>('.placa')!, botones);
   const lectura = document.querySelector<HTMLElement>('.lectura')!;
   for (const b of botones) b.addEventListener('click', () => {
     const id = b.dataset.t!;
     for (const x of botones) x.setAttribute('aria-pressed', String(x === b));
-    for (const p of pistas) p.classList.toggle('viva', p.dataset.a === id || p.dataset.b === id);
+    red.elegir(id);
     lectura.style.setProperty('--c', b.dataset.c!);
     lectura.querySelector('strong')!.textContent = b.textContent;
     lectura.querySelector('.uso')!.textContent = b.dataset.uso!;
@@ -124,22 +121,28 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
   .lectura { margin-top: 2.25rem; padding-left: 1.25rem; border-left: 3px solid var(--c); min-height: 7.5rem; }
   .lectura strong { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.03em; color: var(--c); }
 
-  .placa { position: relative; container-type: inline-size; aspect-ratio: 900 / 600; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .placa { position: relative; container-type: inline-size; aspect-ratio: 900 / 600; }
   .placa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .placa path { fill: none; stroke: #3d4888; stroke-width: 2; stroke-linejoin: round; }
-  /* Al entrar, el circuito se traza una vez. El trazo discontinuo vive solo en la animación: al acabar, la línea es normal y no depende de ella. */
-  .placa .pista { animation: tender 1.1s ease-out; } @keyframes tender { from { stroke-dasharray: 100; stroke-dashoffset: 100; } to { stroke-dasharray: 100; stroke-dashoffset: 0; } }
+  /* Un claro detrás de la red, para que no se mezcle con las pistas del fondo. */
+  .placa::before { content: ''; position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, #0a0d1ff2 55%, #0a0d1f00); }
+  .placa path { fill: none; stroke-width: 1.5; }
+  .placa .pista { stroke: var(--c); opacity: 0.38; }
+  .placa canvas { position: absolute; left: -12%; top: -12%; width: 124%; height: 124%; pointer-events: none; }
   .placa .alta { display: none; }
-  .placa .luz { stroke: var(--c); opacity: 0; transition: opacity 250ms; } .placa .luz.viva { opacity: 1; }
-  .placa .pulso { stroke: none; }
-  .placa .pulso.viva { stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 5 200; stroke-dashoffset: 5; animation: pulso 1.1s 200ms ease-in-out 2 both; }
-  @keyframes pulso { to { stroke-dashoffset: -100; } }
+  .en-3d svg { visibility: hidden; }
   .ambito { display: contents; } .ambito h2 { display: none; }
-  .placa button { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); padding: 0.6em 0.95em; font-size: max(11px, 1.8cqw); line-height: 1.2; font-weight: 500; white-space: nowrap; border-radius: 7px;
-    background: var(--sup); box-shadow: inset 0 0 0 1px var(--linea), inset 0 -3px var(--c); transition: background 200ms, color 200ms; }
-  .placa .centro { font-size: max(13px, 2.2cqw); font-weight: 600; }
-  .placa button:hover { background: #1e2650; }
-  .placa button[aria-pressed='true'] { background: var(--c); color: #0a0d1f; }
+  /* Cada botón es un nodo: el círculo queda centrado en su punto y el nombre cuelga debajo. */
+  .placa button { --r: clamp(9px, 1.7cqw, 18px); position: absolute; left: var(--x); top: var(--y); transform: translate(calc(-50% + var(--dx, 0px)), calc(var(--r) * -1 + var(--dy, 0px))); display: grid; justify-items: center; gap: 0.4em; font-size: max(11px, 1.75cqw); line-height: 1.2; font-weight: 500; white-space: nowrap; text-align: center; }
+  .placa button::before { content: ''; width: calc(var(--r) * 2); height: calc(var(--r) * 2); border-radius: 50%; border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 22%, #0a0d1f); transition: background 200ms, box-shadow 200ms, transform 200ms; }
+  /* Amplía la zona que se puede pulsar sin mover nada. */
+  .placa button::after { content: ''; position: absolute; inset: -0.6rem -0.5rem -0.3rem; }
+  .placa button span { padding: 0.1em 0.45em; border-radius: 5px; background: #0a0d1fd9; transition: color 200ms; }
+  .placa .eje { --r: clamp(12px, 2.6cqw, 27px); font-weight: 600; }
+  .placa .centro { --r: clamp(18px, 4.2cqw, 44px); font-size: max(13px, 2.1cqw); font-weight: 600; }
+  .placa button[aria-pressed='true']::before { background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 28%, transparent), 0 0 32px 4px color-mix(in srgb, var(--c) 45%, transparent); }
+  /* Con la red en marcha, el círculo solo reserva el sitio de la esfera. */
+  .en-3d button::before { visibility: hidden; }
+  .placa button[aria-pressed='true'] span { color: var(--c); }
 
   .leyenda { grid-column: 2; position: relative; display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin-top: -1.5rem; padding-left: 4%; color: var(--suave); font-size: 0.9375rem; }
   .leyenda li::before { content: ''; display: inline-block; width: 1.1rem; height: 4px; margin-right: 0.6rem; vertical-align: middle; border-radius: 2px; background: var(--c); }
@@ -171,7 +174,7 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
       .metodo > li:last-child::after { animation-name: encender, llenar; }
  }
     @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
-      /* Al bajar, la cámara atraviesa el circuito y el texto queda atrás. */
+      /* Al bajar, la cámara atraviesa la red y el texto queda atrás. */
       .inmersion, .lema, .leyenda { animation-timing-function: ease-in; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0px 85vh; }
       .inmersion { transform-origin: 15% 50%; animation-name: atravesar; } .lema, .leyenda { animation-name: quedarse; animation-range: 0px 60vh; }
     }
@@ -187,14 +190,13 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
   @media (max-width: 760px), (max-width: 1100px) and (max-height: 500px) {
     .hero { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-block: 1.25rem 0; } .lema { display: contents; }
     .inmersion { order: 1; margin-top: 1.5rem; } .leyenda { order: 2; margin: 1rem 0 1.25rem; padding: 0; }
-    .lectura { order: 3; position: sticky; bottom: 0; z-index: 2; margin: 0 calc(50% - 50vw); padding: 0.9rem 1.25rem 1rem; min-height: 6.75rem; border-left: 0; border-top: 3px solid var(--c); background: #161c40; font-size: 0.9375rem; line-height: 1.5; transition: border-color 250ms; }
+    .lectura { order: 3; position: sticky; bottom: 0; z-index: 2; margin: 0 calc(50% - 50vw); padding: 0.9rem 1.25rem 1rem; min-height: 6.75rem; border-left: 0; border-top: 3px solid var(--c); background: #161c40; text-shadow: none; font-size: 0.9375rem; line-height: 1.5; transition: border-color 250ms; }
     .lectura strong { font-size: 1.1875rem; }
   }
   @media (max-width: 760px) {
     .placa { aspect-ratio: 360 / 504; width: 100%; max-width: 28rem; margin-inline: auto; }
     .placa .ancha { display: none; } .placa .alta { display: block; }
-    .placa path { stroke-width: 1.5; } .placa .pulso.viva { stroke-width: 3; }
-    .placa button { left: var(--mx); top: var(--my); display: grid; place-items: center; text-align: center; white-space: normal; text-wrap: balance; width: max-content; min-width: min-content; max-width: 31cqw; min-height: 44px; padding: 0.25rem 0.55rem; font-size: clamp(11.5px, 3.6cqw, 15px); line-height: 1.15; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    .placa button { left: var(--mx); top: var(--my); gap: 0.2rem; white-space: normal; text-wrap: balance; width: max-content; min-width: min-content; max-width: 31cqw; font-size: clamp(11.5px, 3.5cqw, 15px); line-height: 1.1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .leyenda { justify-content: space-between; gap: 0.25rem 0.75rem; font-size: 0.8125rem; } .leyenda li::before { width: 0.8rem; margin-right: 0.4rem; }
 
     .intro p { font-size: 1.0625rem; }
@@ -208,6 +210,6 @@ const DE_IA = ['inteligencia-artificial', 'sistemas-agenticos', 'spec-driven'];
 
     dl { gap: 1.25rem; }
   }
-  @media (max-width: 359px) { .lectura { min-height: 8.1rem; } h1 { font-size: 2rem; } .placa button { padding-inline: 0.25rem; } }
+  @media (max-width: 359px) { .lectura { min-height: 8.1rem; } h1 { font-size: 2rem; } }
   @media (min-width: 761px) and (max-width: 1100px) and (max-height: 500px) { .lectura { min-height: 0; padding: 0.6rem 5vw; } }
 </style>

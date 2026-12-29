@@ -8,10 +8,10 @@
   const lienzo = document.querySelector<HTMLCanvasElement>('.fondo canvas')!;
   const ctx = lienzo.getContext('2d')!;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)');
-  /** Un color por ámbito, los mismos que en el circuito de la portada. */
+  /** Un color por ámbito, los mismos que en la red de la portada. */
   const COLORES = ['#ff7aa8', '#5cc0ff', '#ab98ff', '#ffc566'];
   /** Las pistas van apagadas; el color lo llevan solo las señales. */
-  const PISTA = '#4a58a8';
+  const PISTA = '#35418a';
   const SEPARACION = 1.05, VISIBLES = 4, CELDA = 0.17;
   const RUMBOS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
 

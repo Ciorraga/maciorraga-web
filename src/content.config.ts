@@ -44,7 +44,7 @@ const proyectos = defineCollection({
     destacado: z.boolean().default(false),
     /** Publicado dentro de la organización OathForge. */
     oathforge: z.boolean().default(false),
-    /** Su color en la web, uno de los cuatro ámbitos del circuito. */
+    /** Su color en la web, uno de los cuatro ámbitos de la portada. */
     ambito: z.enum(['construir', 'integrar', 'operar', 'razonar']).default('construir'),
   }),
 });

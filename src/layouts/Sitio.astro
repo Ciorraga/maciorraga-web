@@ -46,10 +46,13 @@ const ICONOS = {
 </script>
 
 <style is:global>
-  .pagina { --sup: #121733; --linea: #303a73; --suave: #b8c0e6; --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, monospace;
+  .pagina { --sup: #121733; --linea: #303a73; --suave: #cdd3ee; --mono: ui-monospace, 'JetBrains Mono', 'Cascadia Code', Menlo, monospace;
     font: 350 1.0625rem/1.6 'Geologica Variable', sans-serif; color: #eef0ff; padding: 0 clamp(1.25rem, 5vw, 5rem) 9rem; max-width: 1680px; margin: auto; }
   /* Los títulos usan el corte afilado de Geologica. */
   .grande { font-size: clamp(2.4rem, 5.4vw, 5.25rem); font-weight: 650; font-variation-settings: 'SHRP' 100; letter-spacing: -0.055em; line-height: 0.98; margin: 9rem 0 2.25rem; text-wrap: balance; }
+  /* El texto suelto lleva un halo del color del fondo, que apaga las pistas que pasan justo por detrás. Dentro de una caja no hace falta. */
+  main { text-shadow: 0 0 3px #0a0d1f, 0 0 6px #0a0d1f, 0 0 12px #0a0d1f, 0 0 12px #0a0d1f, 0 0 20px #0a0d1f; }
+  main :is(button, pre, summary, .boton, .tablero, [data-visual]) { text-shadow: none; }
   h3 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.035em; line-height: 1.2; overflow-wrap: anywhere; }
   h1.grande { margin-top: clamp(3rem, 7vw, 6rem); }
   @media (max-width: 760px) {

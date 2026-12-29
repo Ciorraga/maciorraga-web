@@ -23,7 +23,7 @@ Backend, arquitectura y desarrollo de software con agentes.
 
 Una web estática de una sola página, hecha con [Astro](https://astro.build). Tiene:
 
-- Un **circuito interactivo** de tecnologías, con una composición para escritorio y otra para móvil.
+- Una **red de nodos interactiva** de tecnologías, con una composición para escritorio y otra para móvil.
 - Un recorrido por **cómo trabajo con agentes de IA**: plan, especificación, agentes, skills y revisión.
 - **Proyectos** y pruebas de **laboratorio**, enlazados a sus repositorios.
 
@@ -63,7 +63,7 @@ src/
 ├── data/
 │   ├── sitio.ts           Nombre, textos para buscadores y contacto
 │   ├── tecnologias.json   Catálogo de tecnologías
-│   ├── placa.ts           Posiciones y conexiones del circuito
+│   ├── placa.ts           Posiciones y conexiones de los nodos
 │   └── metodo.ts          Pasos de «Cómo trabajo con IA»
 ├── components/      Ficha de proyecto y un visual por proyecto
 ├── layouts/         Estructura HTML, metadatos y cabecera común
@@ -74,7 +74,7 @@ src/
 ## Editar el contenido
 
 - **Añadir un proyecto o una prueba de laboratorio:** crea un fichero Markdown en `src/content/proyectos` o `src/content/laboratorio` y ejecuta `npm run sync:github`. Cada proyecto tiene su página sin hacer nada más. Si quieres darle un visual, créalo en `src/components/visuales` y regístralo en `Visual.astro`.
-- **Mostrar una tecnología en el circuito:** añádela a `tecnologias.json` y dale posición de escritorio, casilla de móvil y conexión en `placa.ts`. Las que no tienen posición siguen en el catálogo, pero no se pintan.
+- **Mostrar una tecnología en la red:** añádela a `tecnologias.json` y dale posición de escritorio, casilla de móvil y conexión en `placa.ts`. Las que no tienen posición siguen en el catálogo, pero no se pintan.
 - **Añadir una página:** incluye su ruta en `src/pages/sitemap.xml.ts`.
 
 Si una referencia apunta a algo que no existe, la compilación se detiene con un mensaje claro.
