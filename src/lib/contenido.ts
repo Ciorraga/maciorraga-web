@@ -33,7 +33,8 @@ export async function cargar() {
     enlaces: d.repos.map((r) => ({ texto: r.split('/')[1], url: `https://github.com/${r}`, licencia: repos[r]?.licencia ?? null })),
   });
   const vivos = ({ data }: { data: { borrador: boolean } }) => !data.borrador;
-  const crudosP = await getCollection('proyectos', vivos);
+  const puesto = ({ data }: { data: { destacado: boolean; orden?: number } }) => (data.destacado ? -Infinity : data.orden ?? Number.MAX_VALUE);
+  const crudosP = (await getCollection('proyectos', vivos)).sort((a, b) => (puesto(a) < puesto(b) ? -1 : puesto(a) > puesto(b) ? 1 : a.id.localeCompare(b.id)));
   const crudosL = await getCollection('laboratorio', vivos);
 
   const idsA = new Set(areas.map((a) => a.id));

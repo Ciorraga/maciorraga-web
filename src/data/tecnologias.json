@@ -40,6 +40,15 @@
     ]
   },
   {
+    "id": "fastapi",
+    "nombre": "FastAPI",
+    "ambito": "construir",
+    "uso": "Servicios web pequeños en Python.",
+    "areas": [
+      "backend"
+    ]
+  },
+  {
     "id": "rest",
     "nombre": "APIs REST",
     "ambito": "integrar",
@@ -82,6 +91,15 @@
     "nombre": "PostgreSQL",
     "ambito": "integrar",
     "uso": "Persistencia relacional de los servicios, con JPA e Hibernate.",
+    "areas": [
+      "backend"
+    ]
+  },
+  {
+    "id": "sqlite",
+    "nombre": "SQLite",
+    "ambito": "integrar",
+    "uso": "Guardar los datos en un fichero cuando no hace falta un servidor aparte.",
     "areas": [
       "backend"
     ]

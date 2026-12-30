@@ -42,6 +42,8 @@ const proyectos = defineCollection({
     estado: z.enum(['publicado', 'en desarrollo', 'experimental']),
     /** El destacado es el que sale primero en /proyectos/. Solo puede haber uno. */
     destacado: z.boolean().default(false),
+    /** Puesto tras el destacado, de menor a mayor. Los que no lo indican van después, por orden alfabético. */
+    orden: z.number().optional(),
     /** Publicado dentro de la organización OathForge. */
     oathforge: z.boolean().default(false),
     /** Su color en la web, uno de los cuatro ámbitos de la portada. */

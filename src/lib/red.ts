@@ -49,7 +49,6 @@ export function montarRed(placa: HTMLElement, botones: HTMLButtonElement[]) {
   const enlaces = PISTAS.map(([a, b], i) => ({ a: por.get(a)!, b: por.get(b)!, comba: (i % 2 ? 1 : -1) * 0.1, fase: azar(), luz: 0 }));
   let motas: { base: P3; c: string; x: number; y: number; s: number; r: number }[] = [], hilos: [number, number][] = [];
   let elegido = por.get(CENTRO)!;
-  const foco = { x: 0, y: 0, r: 30 };
 
   let u = 1, W = 0, H = 0, escala = 1;
   const medir = () => {
@@ -126,24 +125,12 @@ export function montarRed(placa: HTMLElement, botones: HTMLButtonElement[]) {
       }
     }
 
-    // Órbitas del nodo elegido. Al cambiar de nodo viajan hasta él.
-    const orbitas = (delante: boolean) => [[1.75, 0.34, -0.45], [2.25, 0.42, 0.6]].forEach(([k, chato, giro], i) => {
-      const R = foco.r * k, g = giro + gy * 1.5, desde = delante ? 0 : Math.PI;
-      ctx.strokeStyle = elegido.c; ctx.lineWidth = 1.4; ctx.globalAlpha = (delante ? 0.85 : 0.35) * abierto;
-      ctx.beginPath(); ctx.ellipse(foco.x, foco.y, R, R * chato, g, desde, desde + Math.PI); ctx.stroke();
-      const v = (t * (0.9 - i * 0.3) + i * 2) % 6.283;
-      if (v < Math.PI !== delante) return;
-      const ex = Math.cos(v) * R, ey = Math.sin(v) * R * chato;
-      ctx.globalAlpha = abierto; ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(foco.x + ex * Math.cos(g) - ey * Math.sin(g), foco.y + ex * Math.sin(g) + ey * Math.cos(g), 2.6, 0, 7); ctx.fill();
-    });
+    // El nodo elegido solo se enciende: algo más grande, de color más vivo y con más halo.
     for (const n of [...nodos].sort((a, b) => a.s - b.s)) {
-      const r = n.r * n.s * (1 + n.encima * 0.18), h = r * (2.2 + n.luz * 1.3);
-      if (n === elegido) orbitas(false);
+      const r = n.r * n.s * (1 + n.encima * 0.18 + n.luz * 0.1), h = r * (2.2 + n.luz * 1.3);
       ctx.globalAlpha = (0.3 + 0.6 * n.luz + 0.2 * n.encima) * abierto; ctx.drawImage(halos.get(n.c)!, n.x - h, n.y - h, h * 2, h * 2);
       ctx.globalAlpha = 1; ctx.drawImage(esferas.get(n.c)!, n.x - r, n.y - r, r * 2, r * 2);
-      if (n.luz > 0.02) { ctx.globalAlpha = n.luz * 0.45; ctx.fillStyle = n.c; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill(); }
-      if (n === elegido) orbitas(true);
+      if (n.luz > 0.02) { ctx.globalAlpha = n.luz * 0.6; ctx.fillStyle = n.c; ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, 7); ctx.fill(); }
       n.b.style.setProperty('--dx', `${(n.x - W * 0.5 - n.base[0] * u).toFixed(2)}px`);
       n.b.style.setProperty('--dy', `${(n.y - H * 0.5 - n.base[1] * u).toFixed(2)}px`);
     }
@@ -155,15 +142,14 @@ export function montarRed(placa: HTMLElement, botones: HTMLButtonElement[]) {
     mx += (ox - mx) * k(3); my += (oy - my) * k(3);
     for (const n of nodos) { n.luz += (n.meta - n.luz) * k(7); n.encima += (Number(n.b.matches(':hover, :focus-visible')) - n.encima) * k(12); }
     for (const e of enlaces) e.luz += (Number(e.a === elegido || e.b === elegido) - e.luz) * k(7);
-    foco.x += (elegido.x - foco.x) * k(9); foco.y += (elegido.y - foco.y) * k(9); foco.r += (elegido.r * elegido.s - foco.r) * k(9);
   };
   const marcar = () => {
     for (const n of nodos) n.meta = n === elegido ? 1 : enlaces.some((e) => (e.a === elegido && e.b === n) || (e.b === elegido && e.a === n)) ? 0.4 : 0;
   };
 
   let pedido = 0, antes = 0, visible = true;
-  // Con movimiento reducido, una sola imagen ya terminada. La segunda pasada coloca las órbitas sobre su nodo.
-  const foto = () => { avanzar(100); pintar(0); avanzar(100); pintar(0); };
+  // Con movimiento reducido, una sola imagen ya terminada.
+  const foto = () => { avanzar(100); pintar(0); };
   const paso = (ahora: number) => {
     pedido = requestAnimationFrame(paso);
     // En reposo y al desplazarse basta con 30 imágenes por segundo; al mover el ratón o elegir un nodo, todas.
@@ -179,7 +165,7 @@ export function montarRed(placa: HTMLElement, botones: HTMLButtonElement[]) {
   };
 
   placa.classList.add('en-3d');
-  marcar(); medir(); pintar(0); foco.x = elegido.x; foco.y = elegido.y; foco.r = elegido.r; arrancar();
+  marcar(); medir(); pintar(0); arrancar();
   new ResizeObserver(() => { medir(); if (quieto.matches) foto(); else pintar(performance.now() / 1000); }).observe(placa);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; arrancar(); }).observe(placa);
   document.addEventListener('visibilitychange', arrancar);
