@@ -22,7 +22,7 @@ const ICONOS = {
       <div class="quien">
         <a href={inicio} class="marca"><svg viewBox="16 16 88 88" aria-hidden="true"><path d="M16 16H36L60 44L84 16H104V52H84V36L60 64L36 36V104H16V16ZM46 66H104V82H64V88H104V104H46V66Z" /></svg>{sitio.marca}</a>
         <ul aria-label="Contacto">
-          {contacto.map((c) => <li><a href={c.url} aria-label={c.texto} title={c.texto}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS[c.icono]} /></svg></a></li>)}
+          {contacto.map((c) => <li><a href={c.url} target="_blank" rel="noopener" aria-label={`${c.texto} (se abre en una pestaña nueva)`} title={c.texto}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS[c.icono]} /></svg></a></li>)}
           {correoOculto && <li><button type="button" data-correo={correoOculto} aria-label="Enviar un correo" title="Enviar un correo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d={ICONOS.correo} /></svg></button></li>}
         </ul>
       </div>

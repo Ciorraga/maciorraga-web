@@ -7,7 +7,7 @@ import { sitio } from '../../data/sitio';
 
 const { destacado, otros } = await cargar();
 ---
-<Sitio titulo={`Proyectos | ${sitio.nombre}`} descripcion="Proyectos de software libre de Miguel Á. Ciorraga: agentes de IA, librerías para Spring Boot, scripts y utilidades para Kubernetes.">
+<Sitio titulo={`Proyectos | ${sitio.nombre}`} descripcion="Proyectos de software libre de Miguel Á. Ciorraga: agentes de IA, librerías para Spring Boot, scripts, utilidades para Kubernetes y un panel para el hogar.">
   <h1 class="grande">Proyectos</h1>
   <div class="lista">{[destacado, ...otros].map((p, i) => <Ficha proyecto={p} reves={i % 2 === 1} />)}</div>
 </Sitio>

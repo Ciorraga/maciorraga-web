@@ -4,8 +4,9 @@ import Levantia from './visuales/Levantia.astro';
 import Toolkit from './visuales/Toolkit.astro';
 import Scripts from './visuales/Scripts.astro';
 import Pvc from './visuales/Pvc.astro';
+import Hogar from './visuales/Hogar.astro';
 
-const VISUALES = { levantia: Levantia, 'backend-common-toolkit': Toolkit, 'dev-scripts': Scripts, 'pvc-inspector-k8s': Pvc };
+const VISUALES = { levantia: Levantia, 'backend-common-toolkit': Toolkit, 'dev-scripts': Scripts, 'pvc-inspector-k8s': Pvc, 'ma-hogar': Hogar };
 const { id } = Astro.props as { id: string };
 const Elegido = VISUALES[id as keyof typeof VISUALES];
 ---

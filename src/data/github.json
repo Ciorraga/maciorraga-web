@@ -27,6 +27,10 @@
     "lenguaje": "Java",
     "licencia": null
   },
+  "Ciorraga/ma-hogar": {
+    "lenguaje": "Python",
+    "licencia": "MIT"
+  },
   "Ciorraga/pvc-inspector-k8s": {
     "lenguaje": null,
     "licencia": null
